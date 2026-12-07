@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>CleanX · Your X, your rules</title>
+    <link rel="icon" type="image/x-icon" href="icons/favicon.ico" />
+    <link rel="stylesheet" href="fonts.css" />
+    <link rel="stylesheet" href="settings.css" />
+    <script type="module" src="settings.js"></script>
+  </head>
+  <body data-surface="options">
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="brand">
+          <img src="icons/cleanx.svg" width="40" height="40" alt="" />
+          <div>
+            <h1>CleanX</h1>
+            <p>A little less noise.</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="version" id="version"></span>
+          <button
+            class="icon-button popup-only"
+            id="open-options"
+            aria-label="Open full settings"
+            title="Open full settings"
+          ></button>
+        </div>
+      </header>
+      <main id="main">
+        <div class="master-card">
+          <div>
+            <div class="master-heading">
+              <span class="status-dot" id="status-dot"></span
+              ><label for="enabled">Enable CleanX</label>
+            </div>
+            <p id="master-description">Loading your preferences…</p>
+          </div>
+          <input
+            id="enabled"
+            class="switch"
+            type="checkbox"
+            role="switch"
+            disabled
+          />
+        </div>
+        <div class="welcome" id="welcome" hidden>
+          <span id="welcome-icon"></span>
+          <div>
+            <strong>Your X. Your rules.</strong>
+            <p>Start with one small change. Every customization is optional.</p>
+          </div>
+        </div>
+        <div id="sections" aria-busy="true"></div>
+        <noscript
+          ><p>
+            JavaScript is required to manage your extension settings.
+          </p></noscript
+        >
+      </main>
+      <footer>
+        <div class="footer-actions">
+          <a
+            href="privacy.html"
+            target="_blank"
+            rel="noopener"
+            id="privacy-link"
+            >Private by design</a
+          >
+          <button class="text-button" id="reset" disabled>
+            Reset defaults
+          </button>
+        </div>
+        <p
+          class="save-status"
+          id="save-status"
+          role="status"
+          aria-live="polite"
+        >
+          Changes save automatically
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>

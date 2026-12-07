@@ -1,0 +1,145 @@
+import type { Settings } from '../shared/settings.ts';
+import { dockTargets } from './dock.ts';
+import { mark, type Targets } from './effects.ts';
+import { navigationLabelTargets } from './navigation-labels.ts';
+import {
+  allowsMinimalLayout,
+  navigationId,
+  queryAll,
+  selectors,
+} from './selectors.ts';
+
+const composeSelector =
+  '[data-testid="SideNav_NewTweet_Button"], #sidebar-compose-post';
+
+function navigationStructure(nav: Element) {
+  const modernRail = nav.closest('[data-rail-overflow]');
+  const header = nav.closest('header[role="banner"]');
+  const scope = modernRail?.parentElement ?? header;
+  if (!scope) {
+    return null;
+  }
+  const accountCandidates = queryAll(
+    scope,
+    '[data-testid="SideNav_AccountSwitcher_Button"], button[data-slot="xds-menu-trigger"]',
+  ).filter((el) => !nav.contains(el) && !modernRail?.contains(el));
+  const account =
+    accountCandidates.find(
+      (el) =>
+        el.matches('[data-testid="SideNav_AccountSwitcher_Button"]') ||
+        el.querySelector(
+          '.x-avatar, [data-slot="xds-avatar"], img[src*="profile_images"], [data-testid^="UserAvatar"]',
+        ),
+    ) ?? (accountCandidates.length === 1 ? accountCandidates[0] : null);
+  let stack = modernRail?.parentElement ?? nav.parentElement;
+  if (account) {
+    while (stack && !stack.contains(account) && stack !== scope) {
+      stack = stack.parentElement;
+    }
+  }
+  if (!stack) {
+    return null;
+  }
+  let scroll = modernRail ?? nav;
+  while (scroll.parentElement && scroll.parentElement !== stack) {
+    scroll = scroll.parentElement;
+  }
+  let fixed = header ?? stack;
+  const columns = modernRail?.closest('div[class*="sm:grid-cols-"]');
+  if (columns) {
+    while (fixed.parentElement && fixed.parentElement !== columns) {
+      fixed = fixed.parentElement;
+    }
+  }
+  return { account, fixed, scroll, stack };
+}
+
+export function navigationTargets(
+  document: Document,
+  settings: Settings,
+  targets: Targets,
+): void {
+  const minimal =
+    settings.minimalLayout && allowsMinimalLayout(location.pathname);
+  for (const nav of queryAll(document, selectors.navigation)) {
+    const structure = navigationStructure(nav);
+    if (structure && (minimal || settings.centerNavigation)) {
+      const { account, fixed, scroll, stack } = structure;
+      mark(targets, stack, 'nav-stack');
+      mark(targets, scroll, 'nav-scroll');
+      if (minimal) {
+        mark(targets, fixed, 'nav-fixed');
+      }
+      // Remove bottom-pushing margins from the entire account branch, leaving
+      // X's nodes and event handlers in place. Only the navigation can scroll.
+      for (
+        let branch = account;
+        branch && branch !== stack;
+        branch = branch.parentElement
+      ) {
+        mark(targets, branch, 'nav-account');
+      }
+      if (minimal) {
+        for (const compose of queryAll(stack, composeSelector)) {
+          mark(targets, compose, 'compose');
+          for (
+            let space = compose.parentElement;
+            space &&
+            space !== scroll &&
+            space !== stack &&
+            space.childElementCount === 1;
+            space = space.parentElement
+          ) {
+            mark(targets, space, 'compose-space');
+          }
+        }
+      }
+    }
+    if (settings.navigationLabels !== 'default') {
+      mark(targets, structure?.stack, 'nav-frame');
+      navigationLabelTargets(nav, structure?.account, targets);
+    }
+    if (settings.hideUnreadBadge) {
+      queryAll(
+        nav,
+        '[data-testid="icon-badge"], [data-testid="unread-badge"], [data-unread-count], svg + div[aria-label], span[aria-hidden="true"].relative > :not(:first-child)',
+      ).forEach((el) => mark(targets, el));
+      if (structure?.account) {
+        queryAll(structure.account, '.bg-btn-brand')
+          .filter((el) => !el.closest('[role="menu"], [role="dialog"]'))
+          .forEach((el) => mark(targets, el));
+      }
+    }
+  }
+  for (const item of queryAll(document, selectors.navigationItems)) {
+    const id = navigationId(item);
+    if (id && settings[`hideNav.${id}`]) {
+      mark(targets, item.closest('[role="menuitem"]') ?? item);
+    }
+  }
+  if (settings.hideLogo) {
+    queryAll(
+      document,
+      'header[role="banner"] h1, [data-rail-overflow] a:has(svg[data-icon="icon-logo-x"])',
+    ).forEach((el) => mark(targets, el));
+    queryAll(document, '[data-rail-overflow]').forEach((rail) => {
+      rail.parentElement
+        ?.querySelectorAll(
+          ':scope > :not([data-rail-overflow]) a:has(svg[data-icon="icon-logo-x"])',
+        )
+        .forEach((el) => mark(targets, el));
+    });
+  }
+  if (settings.hideUnreadBadge) {
+    queryAll(
+      document,
+      '[data-testid="SideNav_AccountSwitcher_Button"] svg + div[aria-label]',
+    ).forEach((el) => mark(targets, el));
+  }
+  if (settings.hidePostButton) {
+    queryAll(document, composeSelector).forEach((el) => mark(targets, el));
+  }
+  if (minimal || settings.hideGrokDrawer) {
+    dockTargets(document, settings, targets);
+  }
+}

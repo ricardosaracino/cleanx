@@ -1,0 +1,42 @@
+{
+  "name": "cleanx",
+  "version": "0.1.4",
+  "private": true,
+  "description": "Make room for what matters on X.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "npm run lint -- --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/unit/*.test.ts",
+    "test:e2e": "npm run build && playwright test",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "package": "npm run check && npm run build && node scripts/package.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@fontsource-variable/open-sans": "5.3.1",
+    "@playwright/test": "1.65.2",
+    "@types/chrome": "0.3.10",
+    "@types/node": "26.6.11",
+    "esbuild": "0.28.2",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "eslint-plugin-simple-import-sort": "14.0.0",
+    "fflate": "0.8.3",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>(5) Alice / X</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        display: flex;
+        background: #fff;
+        color: #111;
+        font: 16px Arial;
+      }
+
+      header[role='banner'] {
+        width: 240px;
+        flex-shrink: 0;
+        padding: 20px;
+      }
+
+      nav a,
+      nav button {
+        display: flex;
+        gap: 12px;
+        padding: 12px;
+        color: inherit;
+      }
+
+      nav svg {
+        width: 24px;
+        height: 24px;
+      }
+
+      .nav-text {
+        display: block;
+      }
+
+      main {
+        flex: 1;
+        display: flex;
+      }
+
+      main > div {
+        display: flex;
+      }
+
+      [data-testid='primaryColumn'] {
+        width: 600px;
+        border-inline: 1px solid #ddd;
+        flex-shrink: 0;
+      }
+
+      [data-testid='sidebarColumn'] {
+        width: 320px;
+        padding: 12px;
+      }
+
+      [data-testid='profile-header'] {
+        padding: 16px;
+      }
+
+      [data-testid='UserProfileHeader_Items'] > span {
+        display: inline-flex;
+        gap: 4px;
+        margin-right: 12px;
+      }
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      article {
+        padding: 16px;
+        border-bottom: 1px solid #ddd;
+      }
+
+      [role='group'] {
+        display: flex;
+        gap: 12px;
+        margin: 16px 0;
+      }
+
+      [role='group'] button {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      form input {
+        background: #eee;
+        border: 1px solid #ddd;
+        padding: 12px;
+      }
+
+      h2 {
+        font-size: 18px;
+      }
+
+      .sticky {
+        position: sticky;
+        top: 0;
+      }
+
+      .hover-card {
+        border: 1px solid;
+        padding: 16px;
+        width: 280px;
+        background: white;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      a {
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <header role="banner">
+      <div id="rail-position">
+        <div id="rail-shell">
+          <div id="rail-scroll">
+            <h1><a href="/home">X logo</a></h1>
+            <nav role="navigation">
+              <a data-testid="AppTabBar_Home_Link" href="/home">
+                <div>
+                  <svg>
+                    <path d="M1 1h4" />
+                  </svg>
+                  <div dir="ltr" class="nav-text">Home</div>
+                </div>
+              </a>
+              <a
+                data-testid="AppTabBar_Notifications_Link"
+                href="/notifications"
+              >
+                <svg></svg>
+                <div aria-label="3 unread items" data-testid="icon-badge">
+                  3
+                </div>
+                <span dir="ltr">Notifications</span></a
+              >
+              <a data-testid="AppTabBar_DirectMessage_Link" href="/messages"
+                >Messages</a
+              >
+              <a href="/i/chat/calls" id="calls">Calls</a
+              ><a href="/i/creator-studio" id="studio">Creator Studio</a>
+              <a data-testid="AppTabBar_Profile_Link" href="/alice">Profile</a
+              ><a href="/jobs">Jobs</a><a href="/i/bookmarks">Bookmarks</a>
+            </nav>
+            <div id="compose-space">
+              <a
+                data-testid="SideNav_NewTweet_Button"
+                href="/compose/post"
+                aria-label="Post"
+                >Post</a
+              >
+            </div>
+          </div>
+          <div id="account-space">
+            <button
+              id="account"
+              data-testid="SideNav_AccountSwitcher_Button"
+              aria-label="Account menu"
+            >
+              <span class="x-avatar">A</span
+              ><span class="account-label">Alice</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main role="main">
+      <div>
+        <div data-testid="primaryColumn">
+          <div>
+            <div class="sticky">
+              <h2 role="heading">Alice</h2>
+              <div data-testid="TopNavBar"></div>
+            </div>
+          </div>
+          <div data-testid="profile-header" id="profile">
+            <div data-testid="UserName">Alice @alice</div>
+            <div data-testid="UserDescription" id="bio">
+              I make small things for the web.
+            </div>
+            <div data-testid="UserProfileHeader_Items">
+              <span data-testid="UserLocation" id="location">Earth</span
+              ><span data-testid="UserUrl" id="website"
+                ><a href="https://example.org">example.org</a></span
+              ><span data-testid="UserBirthdate" id="birthdate"
+                >Born January 1</span
+              ><span id="joined">Joined January 2020</span>
+            </div>
+            <a href="/alice/following"><span>12</span> Following</a
+            ><a href="/alice/verified_followers"
+              ><span id="follower-count">256</span> Followers</a
+            ><a href="/alice/followers_you_follow" id="mutual"
+              >Followed by someone you know</a
+            >
+          </div>
+          <div role="tablist">
+            <button role="tab" aria-selected="true">For you</button>
+            <button role="tab" aria-selected="false">Following</button>
+          </div>
+          <section aria-label="Timeline" id="timeline-cap">
+            <div data-testid="cellInnerDiv" id="post-cell">
+              <article data-testid="tweet" id="post">
+                <p data-testid="tweetText">
+                  A post about Calls, Creator Studio, and a website.
+                </p>
+                <div data-testid="UserDescription" id="post-description">
+                  This is post content, not a profile bio.
+                </div>
+                <a href="https://example.org" id="post-link">example.org</a>
+                <div role="group">
+                  <button data-testid="reply">
+                    <svg aria-hidden="true"></svg>
+                    <span>7</span>
+                  </button>
+                  <button data-testid="retweet">
+                    <svg aria-hidden="true"></svg>
+                    <span>3</span>
+                  </button>
+                  <button data-testid="like">
+                    <svg aria-hidden="true"></svg>
+                    <span>15</span>
+                  </button>
+                  <a href="/alice/status/123/analytics" id="views">52 views</a>
+                </div>
+              </article>
+            </div>
+            <div data-testid="cellInnerDiv" id="ad-cell">
+              <div data-testid="placementTracking">
+                <article id="ad">Advertisement</article>
+              </div>
+            </div>
+            <div role="separator"></div>
+            <aside aria-label="Who to follow" id="suggestion">
+              <h2>Who to follow</h2>
+              <p>A suggestion</p>
+            </aside>
+          </section>
+        </div>
+        <div data-testid="sidebarColumn">
+          <form role="search">
+            <div>
+              <input role="combobox" aria-label="Search" placeholder="Search" />
+            </div>
+          </form>
+          <section id="trends">
+            <h2>What’s happening</h2>
+            <div data-testid="trend">A trending topic</div>
+          </section>
+          <section><h2>Other content</h2></section>
+        </div>
+      </div>
+    </main>
+    <div id="hover-root"></div>
+    <div data-testid="GrokDrawer" id="grok-dock">
+      <div data-testid="GrokDrawerHeader">
+        <button aria-label="Grok">Grok</button>
+      </div>
+    </div>
+    <script>
+      document.querySelectorAll('[role=tab]').forEach((tab) =>
+        tab.addEventListener('click', () => {
+          document
+            .querySelectorAll('[role=tab]')
+            .forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        }),
+      );
+    </script>
+  </body>
+</html>

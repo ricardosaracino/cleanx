@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en" data-app-version="fixture">
+  <head>
+    <meta charset="utf-8" />
+    <title>(5) Alice / X</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: #fff;
+        color: #111;
+        font: 16px Arial;
+      }
+
+      [data-rail-overflow] {
+        width: 240px;
+        padding: 20px;
+        flex-shrink: 0;
+      }
+
+      nav a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        color: inherit;
+      }
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .text-headline2 {
+        display: block;
+      }
+
+      main {
+        width: 100%;
+        max-width: var(--x-main-column-width);
+        border-inline: 1px solid #ddd;
+      }
+
+      .frame {
+        --x-main-column-width: 600px;
+        max-width: 1280px;
+        margin: auto;
+      }
+
+      .columns {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: var(--x-main-column-width) minmax(0, 1fr);
+      }
+
+      aside {
+        width: 320px;
+        padding: 12px;
+      }
+
+      .profile-header {
+        padding: 16px;
+      }
+
+      .metadata {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .metadata > div {
+        display: flex;
+        gap: 4px;
+      }
+
+      .follow-counts {
+        display: flex;
+        gap: 12px;
+      }
+
+      article {
+        padding: 16px;
+        border-bottom: 1px solid #ddd;
+      }
+
+      [role='group'] {
+        display: flex;
+        gap: 12px;
+        margin: 16px 0;
+      }
+
+      [role='group'] button {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      form input {
+        background: #eee;
+        border: 1px solid #ddd;
+        padding: 12px;
+      }
+
+      .sticky {
+        position: sticky;
+        top: 0;
+      }
+
+      h2 {
+        font-size: 18px;
+      }
+
+      .hover-card {
+        border: 1px solid;
+        padding: 16px;
+        width: 280px;
+        background: white;
+      }
+
+      button {
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame [--x-main-column-width:600px]">
+      <div class="columns sm:grid-cols-[auto_minmax(0,1fr)]">
+        <div id="rail-position">
+          <div id="rail-shell">
+            <div data-rail-overflow id="rail-scroll">
+              <a href="/home" aria-label="X">
+                <svg data-icon="icon-logo-x"></svg>
+              </a>
+              <nav>
+                <a href="/home">
+                  <svg data-icon="icon-home"></svg>
+                  <span class="text-headline2">Home</span></a
+                >
+                <a href="/notifications"
+                  ><span aria-hidden="true" class="relative"
+                    ><span><svg data-icon="icon-bell"></svg></span
+                    ><span data-unread-count="3">3</span></span
+                  ><span class="text-headline2">Notifications</span></a
+                >
+                <a href="/i/chat">
+                  <svg data-icon="icon-mail"></svg>
+                  <span class="text-headline2">Messages</span></a
+                >
+                <a href="/i/chat/calls" id="calls">
+                  <svg data-icon="icon-phone"></svg>
+                  <span class="text-headline2">Calls</span></a
+                >
+                <a href="/i/creator-studio" id="studio">
+                  <svg data-icon="icon-studio"></svg>
+                  <span class="text-headline2">Creator Studio</span></a
+                >
+                <a href="/alice">
+                  <svg data-icon="icon-person"></svg>
+                  <span class="text-headline2">Profile</span></a
+                >
+                <a href="/jobs"><span class="text-headline2">Jobs</span></a
+                ><a href="/i/history"
+                  ><span class="text-headline2">History</span></a
+                >
+              </nav>
+              <div id="compose-space">
+                <a
+                  id="sidebar-compose-post"
+                  href="/compose/post"
+                  aria-label="Post"
+                  >Post</a
+                >
+              </div>
+            </div>
+            <div id="account-space">
+              <button
+                id="account"
+                data-slot="xds-menu-trigger"
+                aria-label="Account menu"
+              >
+                <span class="x-avatar">A</span
+                ><span class="account-label">Alice</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="layout">
+          <main class="max-w-(--x-main-column-width)">
+            <div class="sticky"><h2>Alice</h2></div>
+            <a href="/alice/header_photo">Banner</a>
+            <div
+              class="flex flex-col"
+              id="profile-cap"
+              style="
+                width: 100%;
+                max-width: var(--x-timeline-max-width, 600px);
+                margin-inline: auto;
+              "
+            >
+              <div
+                class="profile-header @container mb-4 flex flex-col gap-3 px-4 [--profile-avatar-size:clamp(48px,25cqw,136px)]"
+                id="profile"
+              >
+                <div>
+                  <a href="/alice/photo" aria-label="Opens profile photo"
+                    >Avatar</a
+                  >
+                  <h1>Alice</h1>
+                  <span>@alice</span>
+                </div>
+                <div
+                  class="max-w-full text-body font-normal text-primary whitespace-pre-wrap wrap-anywhere"
+                  dir="auto"
+                  id="bio"
+                >
+                  I make small things for the web.
+                </div>
+                <div
+                  class="metadata flex flex-wrap items-center gap-x-3 gap-y-1"
+                >
+                  <div id="location">
+                    <svg data-icon="icon-location"></svg>
+                    <span>Earth</span>
+                  </div>
+                  <div id="website">
+                    <svg data-icon="icon-link"></svg>
+                    <a href="https://example.org">example.org</a>
+                  </div>
+                  <div id="birthdate">
+                    <svg data-icon="icon-birthday"></svg>
+                    <span>Born January 1</span>
+                  </div>
+                  <div id="joined">
+                    <svg data-icon="icon-calendar"></svg>
+                    <a href="/alice/about">Joined January 2020</a>
+                  </div>
+                </div>
+                <div class="follow-counts">
+                  <a href="/alice/following">
+                    <div><span>12</span> <span>Following</span></div> </a
+                  ><a href="/alice/verified_followers">
+                    <div>
+                      <span id="follower-count">256</span>
+                      <span>Followers</span>
+                    </div> </a
+                  ><a href="/alice/followers_you_follow" id="mutual"
+                    >Followed by someone you know</a
+                  >
+                </div>
+              </div>
+            </div>
+            <div role="tablist">
+              <button role="tab" aria-selected="true">For you</button>
+              <button role="tab" aria-selected="false">Following</button>
+            </div>
+            <section
+              aria-label="Timeline"
+              id="timeline-cap"
+              style="
+                width: 100%;
+                max-width: var(--x-timeline-max-width, 600px);
+                margin-inline: auto;
+              "
+            >
+              <article id="post">
+                <p>A post about Calls, Creator Studio, and a website.</p>
+                <div
+                  dir="auto"
+                  class="whitespace-pre-wrap"
+                  id="post-description"
+                >
+                  This is post content, not a profile bio.
+                </div>
+                <a href="https://example.org" id="post-link">example.org</a>
+                <div role="group">
+                  <button data-engagement-action="reply">
+                    <svg aria-hidden="true"></svg>
+                    <span>7</span>
+                  </button>
+                  <button data-engagement-action="repost">
+                    <svg aria-hidden="true"></svg>
+                    <span>3</span>
+                  </button>
+                  <button data-engagement-action="like">
+                    <svg aria-hidden="true"></svg>
+                    <span>15</span>
+                  </button>
+                  <a href="/alice/status/123/analytics" id="views">52 views</a>
+                </div>
+              </article>
+              <article data-promoted="true" id="ad">Advertisement</article>
+              <div class="border-b" role="separator"></div>
+              <section id="suggestion">
+                <h2>Who to follow</h2>
+                <p>A suggestion</p>
+              </section>
+            </section>
+          </main>
+          <aside>
+            <form role="search">
+              <div>
+                <input
+                  role="combobox"
+                  aria-label="Search"
+                  placeholder="Search"
+                />
+              </div>
+            </form>
+            <section id="trends">
+              <h2>What’s happening</h2>
+              <div>A trending topic</div>
+            </section>
+            <section><h2>Other content</h2></section>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <div id="hover-root"></div>
+    <div data-slot="xds-dock" id="dock">
+      <div data-slot="xds-dock-window" data-closed id="grok-dock">
+        <button data-slot="xds-dock-launcher" aria-label="Grok">
+          <svg data-icon="icon-logo-grok"></svg>
+        </button>
+      </div>
+    </div>
+    <script>
+      document.querySelectorAll('[role=tab]').forEach((tab) =>
+        tab.addEventListener('click', () => {
+          document
+            .querySelectorAll('[role=tab]')
+            .forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        }),
+      );
+    </script>
+  </body>
+</html>
