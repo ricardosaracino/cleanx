@@ -8,7 +8,8 @@ const details = `
   <p class="keep-name">Alice</p><button class="keep-follow" data-testid="42-unfollow">Following</button>
   <div class="bio-row" style="padding:12px">
     <div><div data-testid="UserDescription" class="field-bio">A bio <a class="bio-link" href="/other/following">Profile link</a></div></div>
-    <div class="translation-row" style="padding:10px"><button class="translate">Show translation</button><div data-testid="UserDescriptionTranslation" class="translated">Translated biography</div></div>
+    <div class="translation-row" style="padding:10px"><button class="translate">Show translation</button><div data-testid="UserDescriptionTranslation" class="translated">Not followed by anyone you’re following</div></div>
+    <div><div data-profile-bio><span class="keep-empty-bio">Not followed by anyone you’re following</span></div></div>
   </div>
   <div class="metadata-row">
     <span><span data-testid="UserProfessionalCategory" class="field-category">Software company</span></span>
@@ -17,6 +18,7 @@ const details = `
     <span class="keep-joined">Joined January 2020</span>
   </div>
   <div class="count-row" style="padding:12px"><span><a class="field-count" href="/alice/following/?preview=1">12 Following</a></span><span><a class="field-count" href="/alice/verified_followers?preview=1">256 Followers</a></span></div>
+  <div class="empty-follow-row" style="padding:12px;margin-block:10px;min-height:64px"><p><span class="empty-follow-message">Not followed by anyone you’re following</span></p></div>
   <div class="mutual-row" style="padding:12px"><div><span class="x-avatar">B</span><a class="field-mutual" href="/alice/followers_you_follow/?preview=1">Followed by Bob</a></div></div>`;
 
 for (const variant of ['classic', 'modern']) {
@@ -42,6 +44,10 @@ for (const variant of ['classic', 'modern']) {
                 '<span data-testid="UserUrl" class="field-website">',
                 '<span class="field-website"><svg data-icon="icon-link"></svg>',
               )
+              .replaceAll(
+                'Not followed by anyone you’re following',
+                "Not  followed\nby anyone\u00a0you're following",
+              )
           : details;
       const html = await layoutFixture(variant);
       await app.context.route('https://x.com/**', (route) =>
@@ -59,7 +65,7 @@ for (const variant of ['classic', 'modern']) {
           <div data-testid="HoverCard" id="known-card">${markup}</div>
           <div data-slot="xds-popover-surface" id="generic-card">${markup}</div>
           <div role="dialog"><form id="editor">${markup}<textarea>Edit profile</textarea></form></div>
-          <div data-slot="xds-popover-surface" id="unrelated"><span data-slot="xds-avatar">A</span><div data-testid="UserDescription">Not a profile</div><a href="https://example.org/alice/following">External link</a></div>`,
+          <div data-slot="xds-popover-surface" id="unrelated"><span data-slot="xds-avatar">A</span><div data-testid="UserDescription">Not a profile</div><a href="https://example.org/alice/following">External link</a><p class="empty-follow-message">Not followed by anyone you’re following</p></div>`,
         );
         document
           .querySelector('#post')!
@@ -73,7 +79,8 @@ for (const variant of ['classic', 'modern']) {
         hideProfessionalCategory: '.field-category',
         hideLocation: '.field-location',
         hideWebsite: '.field-website',
-        hideFollowCount: '.field-count, .count-row',
+        hideFollowCount:
+          '.field-count, .count-row, .empty-follow-message, .empty-follow-row',
         hideMutualFollowers: '.field-mutual, .mutual-row',
       };
       for (const [key, selector] of Object.entries(toggles)) {
@@ -109,7 +116,42 @@ for (const variant of ['classic', 'modern']) {
         await expect(
           page.locator('#unrelated [data-testid="UserDescription"]'),
         ).toBeVisible();
+        await expect(
+          page.locator('#unrelated .empty-follow-message'),
+        ).toBeVisible();
+        if (key === 'hideFollowCount') {
+          for (const surface of ['#profile', '#known-card', '#generic-card']) {
+            await expect(
+              page.locator(`${surface} .keep-empty-bio`),
+            ).toBeVisible();
+            expect(
+              await page
+                .locator(`${surface} .empty-follow-row`)
+                .evaluate((element) => element.getBoundingClientRect().height),
+            ).toBe(0);
+          }
+          // Reused and replaced message nodes must not leave stale hiding marks.
+          await page
+            .locator('#profile .empty-follow-message')
+            .evaluate((el) => {
+              el.textContent = 'Followed by Bob';
+            });
+          await expect(
+            page.locator('#profile .empty-follow-row'),
+          ).toBeVisible();
+          await page.locator('#profile .empty-follow-row').evaluate((el) => {
+            el.innerHTML = `<p><span class="empty-follow-message">Not followed <span>by anyone</span> you're following</span></p>`;
+          });
+          await expect(page.locator('#profile .empty-follow-row')).toBeHidden();
+        }
         await setPreferences(app.settings, { [key]: false });
+        if (key === 'hideFollowCount') {
+          for (const surface of ['#profile', '#known-card', '#generic-card']) {
+            await expect(
+              page.locator(`${surface} .empty-follow-row`),
+            ).toBeVisible();
+          }
+        }
       }
       const all = Object.fromEntries(
         Object.keys(toggles).map((key) => [key, true]),
@@ -137,6 +179,9 @@ for (const variant of ['classic', 'modern']) {
       await setPreferences(app.settings, { enabled: false });
       await expect(page.locator('#generic-card .bio-row')).toBeVisible();
       await expect(page.locator('#generic-card .count-row')).toBeVisible();
+      await expect(
+        page.locator('#generic-card .empty-follow-row'),
+      ).toBeVisible();
       await expect(page.locator('#generic-card .mutual-row')).toBeVisible();
       await setPreferences(app.settings, { enabled: true });
       await expect(page.locator('#generic-card .bio-row')).toBeHidden();
@@ -145,6 +190,9 @@ for (const variant of ['classic', 'modern']) {
         .click();
       await expect(page.locator('#generic-card .bio-row')).toBeVisible();
       await expect(page.locator('#generic-card .count-row')).toBeVisible();
+      await expect(
+        page.locator('#generic-card .empty-follow-row'),
+      ).toBeVisible();
       // Ordinary website links can have the same words as a translation action.
       await page.evaluate(() => {
         history.pushState({}, '', '/alice');

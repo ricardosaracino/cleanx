@@ -21,6 +21,24 @@ const bio =
 const bioTranslation =
   '[data-testid="UserDescriptionTranslation"], [data-testid="UserDescriptionTranslate"], [data-profile-bio-translation]';
 
+function emptyFollowMessages(scope: Element): Element[] {
+  const excluded = `${bio}, ${bioTranslation}, a, button, [role="button"], [role="link"], [role="menuitem"]`;
+  const messages = queryAll(scope, wrappers).filter(
+    (element) =>
+      safe(element, scope) &&
+      !element.closest(excluded) &&
+      !element.querySelector(`${excluded}, ${protectedContent}`) &&
+      /^not followed by anyone you['’]re following$/i.test(
+        (element.textContent ?? '').trim().replace(/\s+/g, ' '),
+      ),
+  );
+  // Mark only the message itself; compactWrappers handles its empty ancestors.
+  return messages.filter(
+    (element) =>
+      !messages.some((other) => other !== element && element.contains(other)),
+  );
+}
+
 function translationControl(element: Element): boolean {
   if (
     element.matches('a[href]:not([role="button"])') &&
@@ -232,6 +250,7 @@ export function profileTargets(
         });
     }
     if (settings.hideFollowCount) {
+      emptyFollowMessages(scope).forEach(hideElement);
       queryAll(scope, 'a[href]').forEach((link) => {
         if (
           /\/(followers|verified_followers|following)\/?$/.test(

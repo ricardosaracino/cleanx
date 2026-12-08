@@ -21,7 +21,8 @@ export const booleanSettings = {
   hideLikeCount: { label: 'Like counts' },
   hideFollowCount: {
     label: 'Followers and following',
-    description: 'Hide the full links and labels on profiles and hover cards.',
+    description:
+      'Hide follower/following links and the “Not followed by anyone you’re following” message on profiles and hover cards.',
   },
   hideViewCount: { label: 'View counts' },
   hidePromoted: { label: 'Promoted posts' },
