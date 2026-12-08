@@ -58,10 +58,12 @@ for (const variant of ['classic', 'modern']) {
         await page.mouse.move(1200, 100);
         await page.locator('#account').evaluate((el: HTMLElement) => el.blur());
         await expect(page.locator('#account-copy')).toHaveCSS('opacity', '0');
-        await page.locator('#account').focus();
+        await page.locator('#account .x-avatar').hover();
         await expect(page.locator('#account-copy')).toHaveCSS('opacity', '1');
-        await page.locator('#nav-chat').focus();
+        await expect(page.locator('#chat-label')).toHaveCSS('opacity', '0');
+        await page.locator('#nav-chat svg').hover();
         await expect(page.locator('#chat-label')).toHaveCSS('opacity', '1');
+        await expect(page.locator('#account-copy')).toHaveCSS('opacity', '0');
         await setPreferences(app.settings, {
           navigationLabels: 'default',
           minimalLayout: false,
