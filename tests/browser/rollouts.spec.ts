@@ -58,10 +58,12 @@ for (const variant of ['classic', 'modern']) {
         await page.mouse.move(1200, 100);
         await page.locator('#account').evaluate((el: HTMLElement) => el.blur());
         await expect(page.locator('#account-copy')).toHaveCSS('opacity', '0');
-        await page.locator('#account').focus();
+        await page.locator('#account .x-avatar').hover();
         await expect(page.locator('#account-copy')).toHaveCSS('opacity', '1');
-        await page.locator('#nav-chat').focus();
+        await expect(page.locator('#chat-label')).toHaveCSS('opacity', '0');
+        await page.locator('#nav-chat svg').hover();
         await expect(page.locator('#chat-label')).toHaveCSS('opacity', '1');
+        await expect(page.locator('#account-copy')).toHaveCSS('opacity', '0');
         await setPreferences(app.settings, {
           navigationLabels: 'default',
           minimalLayout: false,
@@ -169,7 +171,9 @@ for (const variant of ['classic', 'modern']) {
             );
           }
         }
-        await expect(page.locator('form[role=search]')).toBeVisible();
+        await expect(page.locator('form[role=search]')).toBeVisible({
+          visible: !minimalLayout,
+        });
         for (const width of [1280, 1040]) {
           await page.setViewportSize({ width, height: 720 });
           await expect
@@ -179,9 +183,10 @@ for (const variant of ['classic', 'modern']) {
               ),
             )
             .toBeLessThanOrEqual(1);
-          // Search retains its native sidebar, including below the Minimal
-          // layout breakpoint. Only native mobile sizing hides it here.
-          await expect(page.locator('form[role=search]')).toBeVisible();
+          // Minimal layout hides Search's sidebar at every viewport size.
+          await expect(page.locator('form[role=search]')).toBeVisible({
+            visible: !minimalLayout,
+          });
           expect(
             await page
               .locator('#page-shell')

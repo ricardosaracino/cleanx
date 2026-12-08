@@ -49,6 +49,7 @@ function labelControl(
   if (!labels.length && !text.length) {
     return;
   }
+  mark(targets, control, 'nav-control');
   mark(targets, symbol, 'nav-symbol');
   for (const label of labels) {
     mark(targets, label, 'nav-label');

@@ -104,8 +104,13 @@ export function createStyles(settings: Settings, fontURL: string): string {
     );
   }
   if (settings.navigationLabels === 'hover') {
+    const active = '[data-cleanx-nav-control]:is(:hover,:focus-visible)';
+    const inactive = '[data-cleanx-nav-control]:not(:hover,:focus-visible)';
+    const textHosts = `:is(${inactive}[data-cleanx-nav-text-host],${inactive} [data-cleanx-nav-text-host])`;
+    // Text fill hides bare text without changing hit areas, icon colors, or
+    // badge fonts. Element children retain their text unless marked as labels.
     rules.push(
-      '@media(min-width:1280px){[data-cleanx-nav-frame]{--x-sidebar-open:0!important;--x-sidebar-expanded:0!important}[data-cleanx-nav-frame]:is(:hover,:focus-within){--x-sidebar-open:1!important;--x-sidebar-expanded:1!important}[data-cleanx-nav-label]{display:block!important;opacity:0!important;transition:opacity .15s}[data-cleanx-nav-frame]:is(:hover,:focus-within) [data-cleanx-nav-label]{opacity:1!important}}@media(prefers-reduced-motion:reduce){[data-cleanx-nav-label]{transition:none!important}}',
+      `@media(min-width:1280px){[data-cleanx-nav-frame]{--x-sidebar-open:0!important;--x-sidebar-expanded:0!important}[data-cleanx-nav-frame]:has(${active}){--x-sidebar-open:1!important;--x-sidebar-expanded:1!important}[data-cleanx-nav-label]{display:block!important;opacity:0!important;transition:opacity .15s}${active} [data-cleanx-nav-label]{opacity:1!important}${textHosts}{-webkit-text-fill-color:transparent!important}${textHosts}>:not([data-cleanx-nav-text-host]){-webkit-text-fill-color:currentColor!important}}@media(prefers-reduced-motion:reduce){[data-cleanx-nav-label]{transition:none!important}}`,
     );
   }
   if (settings.transparentSearch) {
