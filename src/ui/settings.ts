@@ -70,7 +70,7 @@ function render(): void {
       'timeline',
       'Timeline',
       'sliders',
-      `<div class="card">${width}${(['minimalLayout', 'followingDefault', 'hideTrends', 'trendsOnHome'] as BooleanKey[]).map((key) => row(key)).join('')}</div><h3 class="subheading">Hide distractions</h3><div class="card">${(['hideViewCount', 'hideReplyCount', 'hideRepostCount', 'hideLikeCount', 'hidePromoted', 'hideSuggestions', 'hideTimelineTabs', 'hideTimelineBorders', 'hidePostBorders'] as BooleanKey[]).map((key) => row(key)).join('')}</div>`,
+      `<div class="card">${width}${(['minimalLayout', 'followingDefault', 'hideTrends', 'trendsOnHome'] as BooleanKey[]).map((key) => row(key)).join('')}</div><h3 class="subheading">Hide distractions</h3><div class="card">${(['hideViewCount', 'hideReplyCount', 'hideRepostCount', 'hideLikeCount', 'hideBookmarkCount', 'hidePromoted', 'hideSuggestions', 'hideTimelineTabs', 'hideTimelineBorders', 'hidePostBorders'] as BooleanKey[]).map((key) => row(key)).join('')}</div>`,
     ) +
     section(
       'navigation',

@@ -37,6 +37,120 @@ async function replaceNative(page: Page, selector: string): Promise<void> {
 }
 
 for (const variant of ['classic', 'modern']) {
+  test(`${variant}: bookmark counts hide independently while native bookmark actions keep working`, async () => {
+    await withFixture(variant, '/alice/status/123', async (page, settings) => {
+      await page.evaluate((layout) => {
+        const group = document.querySelector('#post [role="group"]')!;
+        const wrapper =
+          layout === 'modern' ? 'data-engagement-action="bookmark"' : '';
+        const action = layout === 'classic' ? 'data-testid="bookmark"' : '';
+        group.insertAdjacentHTML(
+          'beforeend',
+          `<span id="bookmark-slot" ${wrapper}><button id="bookmark-action" ${action} aria-label="Bookmark" aria-pressed="false"><span><svg data-icon="icon-bookmark" aria-hidden="true"></svg></span><span><span data-count id="bookmark-count">1,234</span></span></button></span><span ${wrapper}><button id="bookmark-without-count" ${action} aria-label="Bookmark"><span><svg data-icon="icon-bookmark" aria-hidden="true"></svg></span></button></span>`,
+        );
+        document
+          .querySelector('#post-description')!
+          .insertAdjacentHTML(
+            'beforeend',
+            '<span id="ordinary-bookmarks">1,234 bookmarks mentioned in a post</span>',
+          );
+        document
+          .querySelector('nav')!
+          .insertAdjacentHTML(
+            'beforeend',
+            '<a href="/i/bookmarks" id="keep-bookmarks-nav">Bookmarks <span>42</span></a>',
+          );
+        group.addEventListener('click', (event) => {
+          const button = (event.target as Element).closest('#bookmark-action');
+          if (!button) {
+            return;
+          }
+          const bookmarked = button.getAttribute('aria-pressed') !== 'true';
+          button.setAttribute('aria-pressed', String(bookmarked));
+          button.setAttribute(
+            'aria-label',
+            bookmarked ? 'Remove bookmark' : 'Bookmark',
+          );
+          if (layout === 'classic') {
+            button.setAttribute(
+              'data-testid',
+              bookmarked ? 'removeBookmark' : 'bookmark',
+            );
+          }
+          button.querySelector('#bookmark-count')!.textContent = bookmarked
+            ? '1,235'
+            : '1,234';
+        });
+      }, variant);
+      const count = page.locator('#bookmark-count');
+      const action = page.locator('#bookmark-action');
+      const likes = page.locator(
+        '#post :is([data-testid="like"], [data-engagement-action="like"]) span',
+      );
+      await expect(count).toBeVisible();
+      await setPreferences(settings, { hideBookmarkCount: true });
+      await expect(count).toBeHidden();
+      await expect(likes).toBeVisible();
+      for (const selector of [
+        '#bookmark-action',
+        '#bookmark-action svg',
+        '#bookmark-without-count',
+        '#bookmark-without-count svg',
+        '#keep-bookmarks-nav',
+        '#keep-bookmarks-nav span',
+        '#ordinary-bookmarks',
+      ]) {
+        await expect(page.locator(selector)).toBeVisible();
+      }
+      await expect(action).toHaveAccessibleName('Bookmark');
+      await action.click();
+      await expect(action).toHaveAttribute('aria-pressed', 'true');
+      await expect(action).toHaveAccessibleName('Remove bookmark');
+      await expect(count).toHaveText('1,235');
+      await expect(count).toBeHidden();
+      await action.click();
+      await expect(action).toHaveAttribute('aria-pressed', 'false');
+      await expect(action).toHaveAccessibleName('Bookmark');
+      await expect(count).toBeHidden();
+      await setPreferences(settings, { hideLikeCount: true });
+      await expect(likes).toBeHidden();
+      await expect(count).toBeHidden();
+      await setPreferences(settings, { hideBookmarkCount: false });
+      await expect(count).toBeVisible();
+      await expect(likes).toBeHidden();
+      await setPreferences(settings, {
+        hideBookmarkCount: true,
+        hideLikeCount: false,
+      });
+      await expect(likes).toBeVisible();
+      // The same action and replacement wrappers also work in the timeline.
+      await page.evaluate(() => history.pushState({}, '', '/home'));
+      await replaceNative(page, '#bookmark-slot');
+      await expect(count).toBeHidden();
+      for (const value of ['0', '1.2K', '12M']) {
+        await count.evaluate((el, text) => {
+          el.textContent = text;
+        }, value);
+        await expect(count).toBeHidden();
+      }
+      await action.click();
+      await expect(action).toHaveAttribute('aria-pressed', 'true');
+      await expect(count).toHaveText('1,235');
+      await expect(count).toBeHidden();
+      await setPreferences(settings, { enabled: false });
+      await expect(count).toBeVisible();
+      await expect(action).toHaveAccessibleName('Remove bookmark');
+      await setPreferences(settings, { enabled: true });
+      await expect(count).toBeHidden();
+      await settings.getByRole('button', { name: 'Reset defaults' }).click();
+      await expect(count).toBeVisible();
+      await expect(likes).toBeVisible();
+      await expect(
+        settings.getByRole('switch', { name: 'Bookmark counts', exact: true }),
+      ).not.toBeChecked();
+    });
+  });
+
   test(`${variant}: count controls cover modern view actions and post statistics independently`, async () => {
     await withFixture(variant, '/alice/status/123', async (page, settings) => {
       await page.evaluate(() => {

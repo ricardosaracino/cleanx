@@ -288,6 +288,7 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       'Reply counts',
       'Repost counts',
       'Like counts',
+      'Bookmark counts',
       'Promoted posts',
       'Follow suggestions',
       'Home timeline tabs',
@@ -351,12 +352,16 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       'View counts',
       'Repost counts',
       'Like counts',
+      'Bookmark counts',
       'Followers and following',
     ]) {
       await expect(
         app.settings.getByRole('switch', { name, exact: true }),
       ).not.toBeChecked();
     }
+    await app.settings
+      .getByRole('switch', { name: 'Bookmark counts', exact: true })
+      .check();
     await app.settings
       .getByRole('switch', { name: 'Bio', exact: true })
       .check();
@@ -368,6 +373,12 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
     await expect(slider).toHaveValue('1000');
     await expect(
       app.settings.getByRole('switch', { name: 'Reply counts', exact: true }),
+    ).toBeChecked();
+    await expect(
+      app.settings.getByRole('switch', {
+        name: 'Bookmark counts',
+        exact: true,
+      }),
     ).toBeChecked();
     await expect(
       app.settings.getByRole('switch', {
@@ -386,6 +397,27 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
     await popup.goto(`chrome-extension://${app.id}/popup.html`);
     await expect(popup.locator('body')).toHaveCSS('width', '500px');
     await expect(popup.locator('body')).toHaveCSS('max-height', '590px');
+    const bookmark = popup.getByRole('switch', {
+      name: 'Bookmark counts',
+      exact: true,
+    });
+    await expect(bookmark).toBeChecked();
+    await expect(
+      popup.locator(
+        '.setting-row:has(#hideLikeCount) + .setting-row .setting-label',
+      ),
+    ).toHaveText('Bookmark counts');
+    await bookmark.uncheck();
+    await expect(
+      app.settings.getByRole('switch', {
+        name: 'Bookmark counts',
+        exact: true,
+      }),
+    ).not.toBeChecked();
+    await app.settings
+      .getByRole('switch', { name: 'Bookmark counts', exact: true })
+      .check();
+    await expect(bookmark).toBeChecked();
     await expect(
       popup.getByRole('slider', { name: 'Timeline width' }),
     ).toHaveValue('1000');
@@ -423,6 +455,19 @@ test('settings UI is accessible, persistent, and has no excluded features', asyn
       .analyze();
     expect(audit.violations).toEqual([]);
     await popup.screenshot({ path: 'test-results/popup.png' });
+    await app.settings.getByRole('button', { name: 'Reset defaults' }).click();
+    await expect(bookmark).not.toBeChecked();
+    await expect(
+      app.settings.getByRole('switch', {
+        name: 'Bookmark counts',
+        exact: true,
+      }),
+    ).not.toBeChecked();
+    expect(
+      await app.settings.evaluate(() =>
+        chrome.storage.local.get('cleanx.hideBookmarkCount'),
+      ),
+    ).toEqual({});
   } finally {
     await app.close();
   }

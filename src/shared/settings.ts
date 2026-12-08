@@ -19,6 +19,7 @@ export const booleanSettings = {
   hideReplyCount: { label: 'Reply counts' },
   hideRepostCount: { label: 'Repost counts' },
   hideLikeCount: { label: 'Like counts' },
+  hideBookmarkCount: { label: 'Bookmark counts' },
   hideFollowCount: {
     label: 'Followers and following',
     description:

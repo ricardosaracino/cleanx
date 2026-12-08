@@ -14,7 +14,6 @@ type Mark =
   | 'sidebar'
   | 'float-search'
   | 'float-trends'
-  | 'nav-control'
   | 'nav-label'
   | 'nav-text-host'
   | 'nav-symbol'

@@ -23,6 +23,7 @@ test('install defaults are neutral even with the master switch enabled', () => {
   assert.equal(settings.hideProfessionalCategory, false);
   assert.equal(settings.hideAccountButton, false);
   assert.equal(settings.hideMore, false);
+  assert.equal(settings.hideBookmarkCount, false);
 });
 
 test('corrupt or obsolete storage does not accidentally activate features', () => {
@@ -36,6 +37,7 @@ test('corrupt or obsolete storage does not accidentally activate features', () =
     'cleanx.hideBirthdate': true,
     'cleanx.hideAccountButton': 1,
     'cleanx.hideMore': null,
+    'cleanx.hideBookmarkCount': 'true',
   });
   assert.equal(result.enabled, false);
   assert.equal(countChanges(result), 0);
@@ -53,6 +55,7 @@ test('corrupt or obsolete storage does not accidentally activate features', () =
   assert.equal(previousPreferences.hideReplyCount, true);
   assert.equal(previousPreferences.hideGrokSummaries, false);
   assert.equal(previousPreferences.hideProfessionalCategory, false);
+  assert.equal(previousPreferences.hideBookmarkCount, false);
   assert.equal(
     fromStorage({ 'cleanx.hideProfessionalCategory': true })
       .hideProfessionalCategory,
@@ -85,6 +88,7 @@ test('reset removes retired preferences while preserving unrelated storage', asy
     'cleanx.hideProfessionalCategory': true,
     'cleanx.hideAccountButton': true,
     'cleanx.hideMore': true,
+    'cleanx.hideBookmarkCount': true,
     'cleanx.profileDefaultPage': 'photos',
     unrelated: 'keep',
   };
@@ -123,6 +127,15 @@ test('changing a single control writes only that setting and the schema version'
   try {
     await saveSettings({ hideBio: true });
     assert.deepEqual(saved, { 'cleanx.version': 1, 'cleanx.hideBio': true });
+    await saveSettings({ hideBookmarkCount: true });
+    assert.deepEqual(saved, {
+      'cleanx.version': 1,
+      'cleanx.hideBookmarkCount': true,
+    });
+    assert.equal(
+      countChanges(fromStorage(saved as Record<string, unknown>)),
+      1,
+    );
   } finally {
     globalThis.chrome = previous;
   }

@@ -287,6 +287,10 @@ export function timelineTargets(
       'hideLikeCount',
       '[data-testid="like"], [data-testid="unlike"], [data-engagement-action="like"]',
     ],
+    [
+      'hideBookmarkCount',
+      '[data-testid="bookmark"], [data-testid="removeBookmark"], [data-engagement-action="bookmark"]',
+    ],
   ];
   for (const [key, selector] of actions) {
     if (settings[key]) {
