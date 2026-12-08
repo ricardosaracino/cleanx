@@ -105,6 +105,7 @@ for (const referenceFirst of [true, false]) {
           expect(frame.left).toBeCloseTo(background.left, 0);
           expect(frame.sidebar).toBe('hidden');
           expect(frame.profile).toBe(true);
+          expect(frame.headerTop).toBe(background.headerTop);
         }
         await expect
           .poll(() =>

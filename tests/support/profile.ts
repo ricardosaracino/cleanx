@@ -12,9 +12,6 @@ export async function addProfileToolbar(page: Page): Promise<void> {
       toolbar.replaceWith(header);
       toolbar = header;
     }
-    // X clips horizontal overflow on its main region. `hidden` also makes
-    // overflow-y compute to auto, trapping otherwise sticky descendants.
-    primary.closest('main')!.style.overflowX = 'hidden';
     if (primary.matches('main') && !primary.querySelector('#inactive-header')) {
       primary.insertAdjacentHTML(
         'afterbegin',
@@ -26,7 +23,7 @@ export async function addProfileToolbar(page: Page): Promise<void> {
     toolbar.id = 'profile-toolbar';
     toolbar.setAttribute('data-page-header', '');
     toolbar.style.cssText =
-      'display:flex;align-items:center;gap:12px;min-height:53px;background:white;padding-inline:8px';
+      'display:flex;align-items:center;gap:12px;min-height:53px;background:white;padding-inline:8px;z-index:30';
     toolbar.innerHTML = `
       <button aria-label="Back" id="profile-back"><svg data-icon="icon-arrow-left"></svg></button>
       <h2 role="heading" style="flex:1;margin:0">Alice</h2>

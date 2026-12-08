@@ -28,8 +28,12 @@ export async function sampleModalLayout(page: Page) {
         compose: getComputedStyle(compose).position,
         search: getComputedStyle(search).visibility,
         trends: getComputedStyle(trends).visibility,
-        profile:
-          document.querySelector('[data-cleanx-profile-header]') !== null,
+        profile: document.documentElement.matches(
+          '[data-cleanx-route~="profile"]',
+        ),
+        headerTop:
+          document.querySelector('#profile-toolbar')?.getBoundingClientRect()
+            .top ?? null,
       };
     };
     const baseline = read();

@@ -12,6 +12,70 @@ import {
 
 const composeSelector =
   '[data-testid="SideNav_NewTweet_Button"], #sidebar-compose-post';
+const accountAvatar =
+  '.x-avatar, [data-slot="xds-avatar"], img[src*="profile_images"], [data-testid^="UserAvatar"]';
+const excludedControls =
+  'main, article, [role="menu"], [role="dialog"], [role="tooltip"]';
+
+function isAccountControl(element: Element): boolean {
+  return (
+    element.matches('[data-testid="SideNav_AccountSwitcher_Button"]') ||
+    !!element.querySelector(accountAvatar)
+  );
+}
+
+function hideControl(
+  control: Element,
+  boundary: Element,
+  targets: Targets,
+): void {
+  mark(targets, control);
+  // Collapse dedicated padding/spacer wrappers without hiding adjacent actions.
+  for (
+    let parent = control.parentElement;
+    parent &&
+    parent !== boundary &&
+    !parent.matches('nav, header[role="banner"], [data-rail-overflow]') &&
+    parent.childElementCount === 1 &&
+    !Array.from(parent.childNodes).some(
+      (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+    );
+    parent = parent.parentElement
+  ) {
+    mark(targets, parent);
+  }
+}
+
+function hideMoreControls(
+  scope: Element,
+  account: Element | null,
+  targets: Targets,
+): void {
+  for (const control of queryAll(scope, 'a, button, [role="button"]')) {
+    if (
+      control.closest(excludedControls) ||
+      account?.contains(control) ||
+      isAccountControl(control)
+    ) {
+      continue;
+    }
+    const label = (
+      control.getAttribute('aria-label') ??
+      control.textContent ??
+      ''
+    )
+      .replace(/\s+/g, '')
+      .toLowerCase();
+    if (
+      control.matches('[data-testid="AppTabBar_More_Menu"]') ||
+      control.querySelector('svg[data-icon="icon-more"]') ||
+      label === 'more' ||
+      label === 'moremore'
+    ) {
+      hideControl(control, scope, targets);
+    }
+  }
+}
 
 function navigationStructure(nav: Element) {
   const modernRail = nav.closest('[data-rail-overflow]');
@@ -23,15 +87,15 @@ function navigationStructure(nav: Element) {
   const accountCandidates = queryAll(
     scope,
     '[data-testid="SideNav_AccountSwitcher_Button"], button[data-slot="xds-menu-trigger"]',
-  ).filter((el) => !nav.contains(el) && !modernRail?.contains(el));
+  ).filter(
+    (el) =>
+      !nav.contains(el) &&
+      !modernRail?.contains(el) &&
+      !el.closest(excludedControls),
+  );
   const account =
-    accountCandidates.find(
-      (el) =>
-        el.matches('[data-testid="SideNav_AccountSwitcher_Button"]') ||
-        el.querySelector(
-          '.x-avatar, [data-slot="xds-avatar"], img[src*="profile_images"], [data-testid^="UserAvatar"]',
-        ),
-    ) ?? (accountCandidates.length === 1 ? accountCandidates[0] : null);
+    accountCandidates.find(isAccountControl) ??
+    (accountCandidates.length === 1 ? accountCandidates[0] : null);
   let stack = modernRail?.parentElement ?? nav.parentElement;
   if (account) {
     while (stack && !stack.contains(account) && stack !== scope) {
@@ -64,6 +128,23 @@ export function navigationTargets(
   const minimal = settings.minimalLayout && allowsMinimalLayout(page.pathname);
   for (const nav of queryAll(document, selectors.navigation)) {
     const structure = navigationStructure(nav);
+    const account =
+      structure?.account && isAccountControl(structure.account)
+        ? structure.account
+        : null;
+    if (settings.hideAccountButton && account && structure) {
+      hideControl(account, structure.stack, targets);
+    }
+    if (settings.hideMore) {
+      hideMoreControls(
+        structure?.stack ??
+          nav.closest('[data-rail-overflow]') ??
+          nav.parentElement ??
+          nav,
+        account,
+        targets,
+      );
+    }
     if (structure && (minimal || settings.centerNavigation)) {
       const { account, fixed, scroll, stack } = structure;
       mark(targets, stack, 'nav-stack');

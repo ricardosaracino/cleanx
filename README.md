@@ -15,14 +15,16 @@ Every customization starts off. The master switch enables the extension without 
 
 ## Controls
 
-| Section         | Available controls                                                                                                                                   |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Timeline        | Minimal layout, 600–1000px width, Following preference, trends, individual engagement counts, ads, suggestions, Home tabs, timeline and post borders |
-| Left Navigation | Hide individual menu items, including Calls and Creator Studio; logo, labels, centering, unread badges, and the closed Grok launcher                 |
-| Interface       | Open Sans on X, Grok AI summary buttons, sidebar search visibility and transparency, Post button, notification counts in the browser title           |
-| Profile         | Hide bio and translation, professional category, location, website, follower/following links, and followers you follow on profiles and hover cards   |
+| Section         | Available controls                                                                                                                                         |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Timeline        | Minimal layout, 600–1000px width, Following preference, trends, individual engagement counts, ads, suggestions, Home tabs, timeline and post borders       |
+| Left Navigation | Hide individual menu items, including Calls and Creator Studio; logo, account button, More, labels, centering, unread badges, and the closed Grok launcher |
+| Interface       | Open Sans on X, Grok AI summary buttons, sidebar search visibility and transparency, Post button, notification counts in the browser title                 |
+| Profile         | Hide bio and translation, professional category, location, website, follower/following links, and followers you follow on profiles and hover cards         |
 
 The 500px-wide settings popup and full-page options view share preferences. The popup scrolls vertically within a 590px maximum height. Changes apply to open tabs automatically. **Pause** keeps your choices; **Reset defaults** clears them. Minimal layout avoids chat, search, and settings layouts. The trends exception requires Minimal layout and sufficient space beside the timeline; hiding trends takes precedence. Profile controls do not change your saved account information.
+
+**Hide account button** and **Hide More** appear directly below **Hide the X logo**. They independently hide your avatar/account-menu button and the entire More (…) button, including unused wrapper spacing. The Profile navigation-link control remains separate. Both new switches start off; turning them off, pausing, or resetting restores CleanX's changes.
 
 At desktop widths of 1100px and up, Minimal layout places your account directly below the navigation and floats the native Post button at the bottom right. Center vertically centers navigation and your account together; short windows retain a scrollable navigation area. **Icons** hides navigation text, including Chat and More, and shows only the account avatar. Labels remain available to screen readers, and opened menus retain their text.
 
@@ -30,7 +32,7 @@ Minimal layout keeps the right sidebar hidden when resizing, including below 110
 
 Opening Post, Reply, or another recognized modal preserves the layout of the page behind it, including timeline width, navigation, profile headers, and floating search/trends preferences. Closing a modal, browser Back/Forward, and nested dialogs retain that background until navigation restores or replaces the page. Standalone compose pages retain their native layout.
 
-On full profiles and their content tabs, desktop Minimal layout pins the native profile header, including Back, display name, and available Follow/Following controls, and hides profile search. Available Message and notification shortcuts appear beside Follow/Following and follow its visibility; the original profile controls stay available. Pinning is built into Minimal layout. Turning Minimal layout off, pausing CleanX, or resizing below 1100px restores X's native header behavior.
+Profile headers use X's native sticky behavior, following Minimal Twitter's Sticky Header setting. X controls the available Follow/Following button, its visibility, and its actions. CleanX adds no Message or notification shortcuts; the original profile controls remain in place. Desktop Minimal layout hides profile Search on full profiles and their content tabs. Turning Minimal layout off, pausing CleanX, or resizing below 1100px restores Search.
 
 Timeline width offers 600–1000px in 50px increments, plus Default. It applies to Home, profiles and their tabs, notifications, Explore, bookmarks, lists, communities, post details, and search. It expands content and page-loading wrappers inside the column and adjusts to available space beside native sidebars. Chat, standalone Grok, settings, and compose flows retain their native widths. **Hide floating Grok button** hides recognized collapsed launchers, including nested and stateless dock variants; opened conversations remain usable. **Hide Grok AI summaries** independently hides contextual summary and explanation buttons in content and action menus. The Grok navigation control remains separate.
 
@@ -59,7 +61,7 @@ npm run screenshots
 
 The development compiler is pinned to TypeScript 6.0.3 for compatibility with typescript-eslint. Linting covers JavaScript and TypeScript; Prettier also formats HTML, CSS, JSON, and Markdown. Generated files, caches, IDE files, the npm lockfile, and third-party licenses are excluded from formatting.
 
-`npm run dev` watches TypeScript. Restart it after changing static HTML, CSS, fonts, or the manifest. Reload the extension in Chrome and refresh X after rebuilding content scripts. `npm run package` validates the production manifest, resource paths, icons, and ZIP, and writes `release/cleanx-0.1.4.zip` with a SHA-256 checksum. Build output and local IDE files are ignored by Git.
+`npm run dev` watches TypeScript. Restart it after changing static HTML, CSS, fonts, or the manifest. Reload the extension in Chrome and refresh X after rebuilding content scripts. `npm run package` validates the production manifest, resource paths, icons, and ZIP, and writes `release/cleanx-0.1.5.zip` with a SHA-256 checksum. Build output and local IDE files are ignored by Git.
 
 The browser tests load the real MV3 extension in a separate Chromium profile. They cover classic and redesigned X DOM fixtures, account placement and scrolling, button and account labels, content width across routes and viewport sizes, native Post behavior, collapsed Grok variants, dynamic hover cards, routing, reversibility, fonts, storage, accessibility, and virtualized ad behavior. To additionally test the real Minimal Twitter extension, provide an unpacked Chrome release:
 
@@ -80,7 +82,7 @@ The default suite skips only those four optional coexistence tests. The fixtures
 
 ## Release status and privacy
 
-Version 0.1.4 includes pinned profile headers and hidden profile search in desktop Minimal layout, a separate Grok AI summary switch, directly visible count settings, and complete follower-section hiding with compact spacing. The current build expands timeline width to 1000px and the popup to 500px, and corrects clipped columns and shifting page loaders. The former Unstick and Birthdate controls have been removed; their saved values are ignored and Reset defaults clears them. Other preferences remain saved. Permissions and storage schema version 1 are unchanged. Open Sans and the 25% larger extension text are retained. See [validation notes](docs/validation.md) for what has been verified and the remaining authenticated X checks before store submission. Store copy and submission instructions are in [the release guide](docs/store-listing.md). Nothing is published automatically.
+Version 0.1.5 preserves native sticky profile headers and hides profile Search in desktop Minimal layout, with a separate Grok AI summary switch, directly visible count settings, and complete follower-section hiding with compact spacing. The current build removes the custom profile-header shortcuts and positioning overrides. Timeline widths up to 1000px, the 500px popup, and fixes for clipped columns and shifting page loaders remain available. The former Unstick and Birthdate controls have been removed; their saved values are ignored and Reset defaults clears them. Other preferences remain saved. Permissions and storage schema version 1 are unchanged. Open Sans and the 25% larger extension text are retained. See [validation notes](docs/validation.md) for what has been verified and the remaining authenticated X checks before store submission. Store copy and submission instructions are in [the release guide](docs/store-listing.md). Nothing is published automatically.
 
 CleanX stores preferences locally and does not collect or transmit browsing, profile, or post content. It has no analytics, backend, remote code, or runtime font requests. Read the [privacy policy](docs/privacy-policy.md).
 

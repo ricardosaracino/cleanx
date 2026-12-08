@@ -11,7 +11,6 @@ import { LayoutController } from './layout.ts';
 import { navigationTargets } from './navigation.ts';
 import { PageState } from './page-state.ts';
 import { profileTargets } from './profile.ts';
-import { ProfileHeaderController } from './profile-header.ts';
 import { isHome, selectors } from './selectors.ts';
 import { createStyles } from './styles.ts';
 import { FollowingController, timelineTargets } from './timeline.ts';
@@ -31,7 +30,6 @@ let disposed = false;
 const effects = new Effects();
 const pageState = new PageState(routeChanged);
 const layout = new LayoutController(scheduleLayout);
-const profileHeader = new ProfileHeaderController(schedule, scheduleLayout);
 const following = new FollowingController();
 const title = new TitleController();
 
@@ -57,7 +55,6 @@ function reconcile(): void {
   navigationTargets(document, settings, targets, page);
   timelineTargets(document, settings, targets, page);
   profileTargets(document, settings, targets, page);
-  profileHeader.reconcile(document, settings, targets, page);
   grokSummaryTargets(document, settings, targets);
   effects.apply(targets);
   scheduleLayout();
@@ -93,9 +90,7 @@ function scheduleLayout(): void {
     if (!active || disposed || token !== generation) {
       return;
     }
-    const css =
-      layout.styles(document, settings, pageState.context.current) +
-      profileHeader.styles();
+    const css = layout.styles(document, settings, pageState.context.current);
     if (layoutStyle && layoutStyle.textContent !== css) {
       layoutStyle.textContent = css;
       // Measure once more after a changed width or navigation clearance applies.
@@ -132,7 +127,6 @@ function stopEffects(): void {
   observer = null;
   cancelWork();
   effects.clear();
-  profileHeader.clear();
   pageState.clear();
   layout.clear();
   title.clear(document);
@@ -183,9 +177,7 @@ function apply(next: Settings): void {
             record.target !== layoutStyle &&
             !(
               record.target instanceof Element &&
-              record.target.closest(
-                '#cleanx-styles, #cleanx-layout-styles, [data-cleanx-profile-actions]',
-              )
+              record.target.closest('#cleanx-styles, #cleanx-layout-styles')
             ),
         )
       ) {
@@ -212,16 +204,8 @@ function apply(next: Settings): void {
         'aria-expanded',
         'aria-hidden',
         'aria-modal',
-        'aria-pressed',
-        'aria-disabled',
-        'aria-controls',
-        'aria-haspopup',
-        'disabled',
-        'inert',
         'open',
-        'title',
         'd',
-        'fill',
         'data-status',
         'data-closed',
         'data-state',

@@ -65,7 +65,7 @@ function render(): void {
       'navigation',
       'Left Navigation',
       'list',
-      `<div class="card nav-card"><p class="nav-help">Select the items you’d like to hide.</p><div class="nav-grid">${nav}</div><div class="nav-options">${row('hideLogo')}${labels}${row('centerNavigation')}${row('hideUnreadBadge')}${row('hideGrokDrawer')}</div></div>`,
+      `<div class="card nav-card"><p class="nav-help">Select the items you’d like to hide.</p><div class="nav-grid">${nav}</div><div class="nav-options">${row('hideLogo')}${row('hideAccountButton')}${row('hideMore')}${labels}${row('centerNavigation')}${row('hideUnreadBadge')}${row('hideGrokDrawer')}</div></div>`,
       '<span class="section-note">2 new controls</span>',
     ) +
     section(

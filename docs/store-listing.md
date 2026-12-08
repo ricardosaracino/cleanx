@@ -40,7 +40,7 @@ Works on desktop Chrome. CleanX is an independent project and is not affiliated 
 
 Run `npm run package` and `npm run screenshots` to generate:
 
-- `release/cleanx-0.1.4.zip` and its SHA-256 checksum.
+- `release/cleanx-0.1.5.zip` and its SHA-256 checksum.
 - `release/store-icon128.png`.
 - Five 1280×800 screenshots in `release/screenshots/`, including separate profile and count-control views.
 - A separate 500×590 popup preview for development; use the 1280×800 images for the listing.
@@ -55,7 +55,7 @@ The screenshots show the actual extension settings with sample preferences enabl
 4. Test Calls and Creator Studio where those entries are available for the account.
 5. Test pause and reset. The choices should persist after reopening settings or restarting Chrome.
 
-Version 0.1.4 keeps profile headers pinned and hides profile search with desktop Minimal layout. It includes an optional Grok AI summary switch, displays Reply/Repost/Like counts directly below View counts, and places Followers and following in Profile. Follower links and mutual-follow blocks disappear completely, including empty wrapper spacing. The current build supports 600–1000px timeline widths and a 500px popup, with corrected column clipping and loader placement. The former Unstick and Birthdate controls are removed and their stored values are ignored; other preferences remain saved. No permissions or storage-schema migrations were added.
+Version 0.1.5 keeps profile headers pinned and hides profile search with desktop Minimal layout. It includes an optional Grok AI summary switch, displays Reply/Repost/Like counts directly below View counts, and places Followers and following in Profile. Follower links and mutual-follow blocks disappear completely, including empty wrapper spacing. The current build supports 600–1000px timeline widths and a 500px popup, with corrected column clipping and loader placement. The former Unstick and Birthdate controls are removed and their stored values are ignored; other preferences remain saved. No permissions or storage-schema migrations were added.
 
 ## Before submission
 

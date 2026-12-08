@@ -23,7 +23,6 @@ export function createStyles(settings: Settings, fontURL: string): string {
   const sidebar = pageTarget(`[data-cleanx-sidebar],${selectors.sidebar}`);
   const search = `:is([data-cleanx-float-search],${selectors.sidebarSearch})`;
   const trends = `:is([data-cleanx-float-trends],${selectors.trends})`;
-  const toolbar = `:is([data-cleanx-profile-header],${primary} > :is([data-page-header],div.sticky:has(> :is(h1,h2,[role="heading"]))),${primary} > div:has(> :is([data-page-header],[data-testid="TopNavBar"]):only-child)):not(:has(${selectors.modernProfile},[data-testid="profile-header"],[data-testid="UserProfileHeader_Items"]))`;
   if (settings.hidePromoted) {
     rules.push(
       '[data-cleanx-collapsed-ad],html[data-app-version] main li[data-index]:has(article div > a:not([href*="/status/"]) + button[data-slot="xds-menu-trigger"]){height:1px!important;min-height:1px!important;max-height:1px!important;overflow:hidden!important;visibility:hidden!important;padding-block:0!important;margin-block:0!important}',
@@ -72,9 +71,14 @@ export function createStyles(settings: Settings, fontURL: string): string {
     }`);
   }
   if (settings.minimalLayout) {
+    // Like Minimal Twitter's Sticky Header = on, leave native positioning and
+    // Follow behavior alone. Only hide Search within the native profile toolbar.
+    const toolbar = `:is(${primary} > :is([data-page-header],div.sticky),${primary} > div > :is([data-page-header],div:has([data-testid="TopNavBar"]))):not(:has(${selectors.modernProfile},[data-testid="profile-header"],[data-testid="UserProfileHeader_Items"]))`;
+    const profileSearch = pageTarget(
+      '[data-testid="SearchProfile"], [data-testid="ProfileSearchButton"], :is(button,[role="button"]):is([aria-label="Search" i],[aria-label="Search profile" i],:has(svg[data-icon="icon-search"]))',
+    );
     rules.push(
-      `@media(min-width:1100px){${profile} ${toolbar}{position:sticky!important;top:0!important;z-index:30}${profile} [data-cleanx-profile-search]{display:none!important}}`,
-      '[data-cleanx-profile-actions]{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}[data-cleanx-profile-actions][hidden]{display:none!important}[data-cleanx-profile-action]{appearance:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:34px;height:34px;padding:6px;border:1px solid currentColor;border-radius:9999px;background:transparent;color:inherit;font:inherit;cursor:pointer}[data-cleanx-profile-action] svg{width:20px;height:20px;pointer-events:none}[data-cleanx-profile-action]:hover{background:color-mix(in srgb,currentColor 10%,transparent)}[data-cleanx-profile-action]:focus-visible{outline:2px solid currentColor;outline-offset:2px}[data-cleanx-profile-action]:disabled{opacity:.5;cursor:default}',
+      `@media(min-width:1100px){${profile} ${toolbar} ${profileSearch}{display:none!important}}`,
     );
   }
   if (settings.hideTimelineBorders) {

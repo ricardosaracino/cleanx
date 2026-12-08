@@ -1,8 +1,37 @@
 # Validation record
 
+Version: **0.1.5** · Checked December 8, 2026 · Windows · Node.js 24.13.0.
+
+## 0.1.5 version and package verification
+
+The patch increment updates release metadata and current release references. Dependency versions, extension permissions, and storage schema version 1 remain unchanged.
+
+`npm.cmd run package` passed formatting, ESLint, strict TypeScript, all eight unit tests, and production manifest, resource, icon, and ZIP validation. The extension was rebuilt in `dist/`, and `release/cleanx-0.1.5.zip` and its SHA-256 checksum were generated.
+
+A separate artifact check confirmed that the source manifest, package metadata, both root lockfile versions, built manifest, and ZIP manifest all report 0.1.5. The built and packaged manifests match the source manifest, and the ZIP checksum matches its recorded value. Browser verification below retains its original versions and results.
+
+## 0.1.4 native profile headers
+
 Version: **0.1.4** · Checked December 8, 2026 · Windows · Node.js 24.13.0.
 
-## Current build: stable background layout behind modals
+The custom profile-header controller and Message/notification shortcuts have been removed. Like Minimal Twitter with Sticky Header enabled, CleanX leaves X's native positioning and Follow control alone. Profile Search remains hidden through scoped CSS on desktop Minimal profile pages.
+
+All 20 focused profile/modal cases and all 64 browser cases passed, including all four Minimal Twitter 6.6.0 coexistence cases. Formatting, ESLint, strict TypeScript, and all eight unit tests passed. The production extension was rebuilt in `dist/`; version, settings, permissions, and storage schema are unchanged.
+
+The classic fixture now gives the native outer header wrapper sticky positioning; the previous short static wrapper only worked with CleanX's forced positioning. Native-header tests establish the sticky baseline before enabling Minimal layout. The intentional overflow trap is exercised separately. Tests cover unchanged native controls, no generated shortcuts, original Message/notification handlers, profile Search scope, replacement headers, resizing, pause, and modal header geometry.
+
+Commands:
+
+```powershell
+npm.cmd run check
+npx.cmd playwright test tests/browser/profile.spec.ts tests/browser/profile-controls.spec.ts tests/browser/modals.spec.ts --reporter=line --output=.cache/native-header-focused
+$env:CLEANX_REFERENCE_PATH = '.cache/minimal-twitter'
+npm.cmd run test:e2e -- --reporter=line --output=.cache/native-header-full
+```
+
+Authenticated verification of the reported signed-in profile remains pending.
+
+## Previous build: stable background layout behind modals
 
 All 68 Chromium browser cases passed in the full run, including all four Minimal Twitter 6.6.0 coexistence cases. The eight new modal cases passed independently before the full run. Formatting, ESLint, strict TypeScript, and all eight unit tests passed. The production extension was rebuilt in `dist/`; version, preferences, permissions, and storage schema remain unchanged.
 
@@ -24,6 +53,8 @@ npm.cmd run test:e2e -- --reporter=line --output=.cache/modal-full-results
 These checks use controlled fixtures with the real extensions. An authenticated live-X session was not available; verify Post/Reply opening and closing in the signed-in account after reloading the extension and refreshing X.
 
 ## Previous build: profile controls and header shortcuts
+
+**Superseded:** The shortcut controller and its header-action/menu tests have been removed. The following results describe that previous implementation; they do not establish that the reported signed-in button issue was resolved. Profile-field coverage remains in the current suite.
 
 All 60 Chromium browser cases passed in the full run, including all four Minimal Twitter 6.6.0 coexistence cases. The seven added cases cover profile fields, header actions, notification menus, and category settings. After a final guard preserving ordinary website links labeled "Show translation", both classic and modern profile/card regressions passed again. Formatting, ESLint, strict TypeScript, and all eight unit tests passed. The production extension was rebuilt in `dist/`; version, permissions, and storage schema remain unchanged.
 

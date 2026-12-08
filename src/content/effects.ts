@@ -25,9 +25,6 @@ type Mark =
   | 'compose'
   | 'compose-space'
   | 'dock-launcher'
-  | 'profile-header'
-  | 'profile-search'
-  | 'profile-popup'
   | 'search'
   | 'post'
   | 'post-separator';

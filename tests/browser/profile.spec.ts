@@ -31,6 +31,7 @@ test('native profile toolbar without a heading stays sticky with retired prefere
       title.style.flex = '1';
       title.innerHTML = '<span>Alice</span><div>100 posts</div>';
       toolbar.querySelector('h2')!.replaceWith(title);
+      toolbar.querySelector('#profile-follow')!.removeAttribute('data-testid');
     });
     await setPreferences(app.settings, {
       minimalLayout: true,
@@ -40,6 +41,7 @@ test('native profile toolbar without a heading stays sticky with retired prefere
       'position',
       'sticky',
     );
+    await expect(page.locator('#profile-search')).toBeHidden();
     await page.evaluate(() => scrollTo(0, 900));
     await expect
       .poll(() =>
@@ -56,7 +58,7 @@ test('native profile toolbar without a heading stays sticky with retired prefere
 });
 
 for (const variant of ['classic', 'modern']) {
-  test(`${variant}: the toolbar pins before profile details mount and preserves vertical scrollers`, async () => {
+  test(`${variant}: layout overflow preserves native sticky headers and vertical scrollers`, async () => {
     const app = await launchCleanX();
     try {
       const html = await layoutFixture(variant);
@@ -67,6 +69,11 @@ for (const variant of ['classic', 'modern']) {
       await page.goto('https://x.com/alice');
       await addProfileToolbar(page);
       await page.locator('#profile').evaluate((el) => el.remove());
+      // Exercise the clipping regression separately from the native baseline.
+      // overflow-x:hidden creates a non-scrolling ancestor that traps sticky.
+      await page
+        .locator('main')
+        .evaluate((el) => (el.style.overflowX = 'hidden'));
       await setPreferences(app.settings, {
         minimalLayout: true,
       });
@@ -129,7 +136,7 @@ for (const variant of ['classic', 'modern']) {
     }
   });
 
-  test(`${variant}: Minimal layout pins the native profile toolbar and hides its search`, async () => {
+  test(`${variant}: native Follow stays sticky without shortcuts and profile Search stays scoped`, async () => {
     const app = await launchCleanX();
     try {
       const html = await layoutFixture(variant);
@@ -141,17 +148,56 @@ for (const variant of ['classic', 'modern']) {
       await page.goto('https://x.com/home');
       await page.evaluate(() => history.pushState({}, '', '/alice'));
       await addProfileToolbar(page);
+      // The fixture's native header must already stick with CleanX inactive.
+      await page.evaluate(() => scrollTo(0, 900));
+      await expect(page.locator('#profile-follow')).toBeInViewport();
+      await expect(page.locator('#profile-search')).toBeVisible();
+      await page.evaluate(() => {
+        scrollTo(0, 0);
+        document
+          .querySelector('#profile')!
+          .insertAdjacentHTML(
+            'afterbegin',
+            '<div id="native-profile-actions"><button data-testid="sendDMFromProfile" aria-label="Message">Message</button><button data-testid="notifications" aria-label="Turn on notifications">Notifications</button><button aria-label="Search" id="body-search">Search</button></div>',
+          );
+        document
+          .querySelectorAll('#native-profile-actions button')
+          .forEach((button) => {
+            button.addEventListener('click', () =>
+              button.setAttribute('data-clicked', 'true'),
+            );
+          });
+      });
       const original = await page.locator('#profile-toolbar').innerHTML();
       const follow = await page.locator('#profile-follow').elementHandle();
       await setPreferences(app.settings, {
         minimalLayout: true,
-        // Old storage must no longer override native or Minimal layout pinning.
+        // Retired preferences must not override X's native positioning.
         hideStickyHeader: true,
         timelineWidth: 800,
       });
       await expect(page.locator('#profile-search')).toBeHidden();
       await expect(page.locator('#profile-summary')).toBeVisible();
       await expect(page.locator('form[role=search]')).toBeVisible();
+      await expect(page.locator('#body-search')).toBeVisible();
+      await expect(page.locator('#profile-toolbar')).toHaveJSProperty(
+        'innerHTML',
+        original,
+      );
+      await expect(
+        page.locator(
+          '[data-cleanx-profile-actions], [data-cleanx-profile-action], [data-cleanx-profile-popup]',
+        ),
+      ).toHaveCount(0);
+      for (const id of ['sendDMFromProfile', 'notifications']) {
+        const action = page.getByTestId(id);
+        await action.click();
+        await expect(action).toHaveAttribute('data-clicked', 'true');
+        await expect(action.locator('..')).toHaveAttribute(
+          'id',
+          'native-profile-actions',
+        );
+      }
       await page.evaluate(() => scrollTo(0, 900));
       await expect
         .poll(() =>
@@ -178,29 +224,29 @@ for (const variant of ['classic', 'modern']) {
       await expect(page.locator('#profile-follow')).toHaveText('Requested');
       await expect(page.locator('#profile-follow')).toBeInViewport();
       await setPreferences(app.settings, { minimalLayout: false });
-      await expect(page.locator('[data-cleanx-profile-header]')).toHaveCount(0);
       await expect(page.locator('#profile-search')).toBeVisible();
-      await expect(page.locator('#profile-toolbar')).not.toBeInViewport();
+      await expect(page.locator('#profile-follow')).toBeInViewport();
       await setPreferences(app.settings, { minimalLayout: true });
       await expect(page.locator('#profile-toolbar')).toBeInViewport();
       await page.setViewportSize({ width: 800, height: 916 });
-      await expect(page.locator('[data-cleanx-profile-header]')).toHaveCount(0);
       await expect(page.locator('#profile-search')).toBeVisible();
+      await expect(page.locator('#profile-follow')).toBeInViewport();
       await page.setViewportSize({ width: 1920, height: 916 });
       await expect(page.locator('#profile-search')).toBeHidden();
-      // A new native header on SPA navigation is detected without moving controls.
+      // Replacement headers pick up Search hiding directly through CSS.
       await addProfileToolbar(page);
+      await expect(page.locator('#profile-search')).toBeHidden();
       await page.locator('#profile-back').click();
       await expect(page).toHaveURL('https://x.com/alice');
       await page.locator('#profile-back').click();
       await expect(page).toHaveURL('https://x.com/home');
-      await expect(page.locator('[data-cleanx-profile-header]')).toHaveCount(0);
+      await expect(page.locator('#profile-search')).toBeVisible();
       await expect(page.locator('#profile-toolbar')).toHaveCSS(
         'position',
         'sticky',
       );
       await page.evaluate(() => history.pushState({}, '', '/alice/followers'));
-      await expect(page.locator('[data-cleanx-profile-header]')).toHaveCount(0);
+      await expect(page.locator('#profile-search')).toBeVisible();
       await page.evaluate(() => history.pushState({}, '', '/alice'));
       await expect(page.locator('#profile-search')).toBeHidden();
       await setPreferences(app.settings, { enabled: false });
@@ -208,6 +254,9 @@ for (const variant of ['classic', 'modern']) {
         'innerHTML',
         original,
       );
+      await page.evaluate(() => scrollTo(0, 900));
+      await expect(page.locator('#profile-follow')).toBeInViewport();
+      await expect(page.locator('#profile-search')).toBeVisible();
       await expect(page.locator('#cleanx-styles')).toHaveCount(0);
     } finally {
       await app.close();

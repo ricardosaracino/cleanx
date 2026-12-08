@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "CleanX",
   "short_name": "CleanX",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Make X your own. Customize your timeline, navigation, and profiles with simple, optional controls.",
   "minimum_chrome_version": "120",
   "permissions": ["storage"],

@@ -20,6 +20,8 @@ test('install defaults are neutral even with the master switch enabled', () => {
   assert.equal(settings.navigationLabels, 'default');
   assert.equal(settings.hideGrokSummaries, false);
   assert.equal(settings.hideProfessionalCategory, false);
+  assert.equal(settings.hideAccountButton, false);
+  assert.equal(settings.hideMore, false);
 });
 
 test('corrupt or obsolete storage does not accidentally activate features', () => {
@@ -31,6 +33,8 @@ test('corrupt or obsolete storage does not accidentally activate features', () =
     'cleanx.enabled': false,
     'cleanx.hideStickyHeader': true,
     'cleanx.hideBirthdate': true,
+    'cleanx.hideAccountButton': 1,
+    'cleanx.hideMore': null,
   });
   assert.equal(result.enabled, false);
   assert.equal(countChanges(result), 0);
@@ -78,6 +82,8 @@ test('reset removes retired preferences while preserving unrelated storage', asy
     'cleanx.timelineWidth': 1000,
     'cleanx.hideBio': true,
     'cleanx.hideProfessionalCategory': true,
+    'cleanx.hideAccountButton': true,
+    'cleanx.hideMore': true,
     unrelated: 'keep',
   };
   const previous = globalThis.chrome;
