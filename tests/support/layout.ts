@@ -45,9 +45,26 @@ export async function layoutFixture(layout: string): Promise<string> {
       const menu = document.createElement('div'); menu.id = 'account-menu'; menu.setAttribute('role', 'menu');
       menu.innerHTML = '<button role="menuitem">Log out</button>'; document.body.append(menu);
     });
+    const mountComposer = () => {
+      if (document.querySelector('#composer')) return;
+      const dialog = document.createElement('dialog'); dialog.id = 'composer';
+      dialog.setAttribute('aria-label', 'Post composer');
+      dialog.innerHTML = '<textarea aria-label="Post text"></textarea><button id="close-composer">Close</button>';
+      dialog.querySelector('button').addEventListener('click', () => dialog.close());
+      dialog.addEventListener('close', () => {
+        dialog.remove();
+        if (history.state?.fixtureComposer) history.back();
+      });
+      document.body.append(dialog); dialog.showModal();
+    };
     document.querySelector('[aria-label="Post"]').addEventListener('click', event => {
-      event.preventDefault(); const dialog = document.createElement('dialog'); dialog.id = 'composer';
-      dialog.innerHTML = '<textarea aria-label="Post text"></textarea>'; document.body.append(dialog); dialog.showModal();
+      event.preventDefault();
+      history.pushState({ fixtureComposer: true }, '', '/compose/post');
+      mountComposer();
+    });
+    addEventListener('popstate', () => {
+      if (history.state?.fixtureComposer) mountComposer();
+      else document.querySelector('#composer')?.close();
     });
   </script></body>`,
     );

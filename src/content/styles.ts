@@ -4,7 +4,7 @@ import { pageShell, selectors } from './selectors.ts';
 declare const __CLEANX_FONT_CSS__: string;
 
 const pageTarget = (selector: string) =>
-  `:is(${selector}):not(:where([role="dialog"],[role="menu"],[role="dialog"] *,[role="menu"] *))`;
+  `:is(${selector}):not(:where(dialog,dialog *,[role="dialog"],[role="menu"],[role="dialog"] *,[role="menu"] *))`;
 
 export function createStyles(settings: Settings, fontURL: string): string {
   const rules = ['[data-cleanx-hidden]{display:none!important}'];
@@ -31,7 +31,7 @@ export function createStyles(settings: Settings, fontURL: string): string {
   }
   if (settings.timelineWidth !== null) {
     rules.push(
-      `@media(min-width:988px){${content} :is([data-cleanx-width-frame],${pageShell.frame}){--x-main-column-width:min(${settings.timelineWidth}px,var(--cleanx-available-width,${settings.timelineWidth}px))!important;max-width:none!important;width:100%!important}${content} :is([data-cleanx-width-root],[data-cleanx-width-layout]){min-width:0!important}${content} ${primary}{box-sizing:border-box!important;--x-timeline-max-width:100%!important;width:min(${settings.timelineWidth}px,var(--cleanx-available-width,${settings.timelineWidth}px))!important;max-width:min(${settings.timelineWidth}px,var(--cleanx-available-width,${settings.timelineWidth}px))!important;min-width:0!important;flex-shrink:1!important}}`,
+      `@media(min-width:988px){${content} ${pageTarget(`[data-cleanx-width-frame],${pageShell.frame}`)}{--x-main-column-width:min(${settings.timelineWidth}px,var(--cleanx-available-width,${settings.timelineWidth}px))!important;max-width:none!important;width:100%!important}${content} :is([data-cleanx-width-root],[data-cleanx-width-layout]){min-width:0!important}${content} ${primary}{box-sizing:border-box!important;--x-timeline-max-width:100%!important;width:min(${settings.timelineWidth}px,var(--cleanx-available-width,${settings.timelineWidth}px))!important;max-width:min(${settings.timelineWidth}px,var(--cleanx-available-width,${settings.timelineWidth}px))!important;min-width:0!important;flex-shrink:1!important}}`,
     );
   }
   if (settings.minimalLayout) {

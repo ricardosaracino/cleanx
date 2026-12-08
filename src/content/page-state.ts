@@ -1,5 +1,6 @@
 import { pageLoadingContainers } from './content-width.ts';
 import { attribute, Effects, type Targets } from './effects.ts';
+import { PageContextController } from './page-context.ts';
 import {
   allowsContentWidth,
   allowsMinimalLayout,
@@ -10,12 +11,17 @@ import {
   queryAll,
 } from './selectors.ts';
 
-// Route state changes synchronously with the URL. Existing CSS then applies to
-// replacement elements before the observer has inspected them.
+// Layout markers follow the rendered background page, including while a modal
+// owns the URL. Existing CSS also covers replacement elements before inspection.
 export class PageState {
   private effects = new Effects();
   private shells = new Set<Element>();
   private classicWrappers = new Map<Element, Element>();
+  readonly context: PageContextController;
+
+  constructor(refresh: () => void) {
+    this.context = new PageContextController(refresh);
+  }
 
   private rememberPath(branch: Element | null, main: Element): void {
     for (; branch && branch !== main; branch = branch.parentElement) {
@@ -28,7 +34,7 @@ export class PageState {
   update(document: Document): void {
     const targets: Targets = new Map();
     if (document.documentElement) {
-      const path = location.pathname;
+      const path = this.context.resolve(document).pathname;
       const route = [
         allowsContentWidth(path) && 'content',
         allowsMinimalLayout(path) && 'minimal',
@@ -44,7 +50,7 @@ export class PageState {
       this.shells.add(primary.parentElement);
     }
     for (const main of queryAll(document, pageShell.classicMain)) {
-      if (main.closest('[role="dialog"], [role="menu"]')) {
+      if (main.closest('dialog, [role="dialog"], [role="menu"]')) {
         continue;
       }
       if (primary && main.contains(primary)) {
@@ -63,7 +69,7 @@ export class PageState {
         main.matches(pageShell.classicMain) &&
         main.contains(wrapper) &&
         !wrapper.closest(
-          '[data-testid="primaryColumn"], article, aside, [role="dialog"], [role="menu"]',
+          '[data-testid="primaryColumn"], article, aside, dialog, [role="dialog"], [role="menu"]',
         )
       ) {
         attribute(targets, wrapper, 'data-cleanx-classic-wrapper', '');
@@ -74,7 +80,7 @@ export class PageState {
     for (const shell of this.shells) {
       if (
         shell.isConnected &&
-        !shell.closest('[role="dialog"], [role="menu"]')
+        !shell.closest('dialog, [role="dialog"], [role="menu"]')
       ) {
         attribute(targets, shell, 'data-cleanx-shell', '');
       } else {

@@ -1,5 +1,6 @@
 import type { Settings } from '../shared/settings.ts';
 import { mark, type Targets } from './effects.ts';
+import type { PageContext } from './page-context.ts';
 import {
   isProfileContent,
   primaryColumn,
@@ -11,11 +12,12 @@ function profileHeaderTargets(
   document: Document,
   settings: Settings,
   targets: Targets,
+  page: PageContext,
 ): Element | null {
   if (
     !settings.minimalLayout ||
     innerWidth < 1100 ||
-    !isProfileContent(location.pathname)
+    !isProfileContent(page.pathname)
   ) {
     return null;
   }
@@ -30,7 +32,7 @@ function profileHeaderTargets(
   ).find(
     (el) =>
       !el.closest(
-        `article, [data-testid="UserCell"], [role="dialog"], ${profileBody}`,
+        `article, [data-testid="UserCell"], dialog, [role="dialog"], ${profileBody}`,
       ) &&
       !el.querySelector(profileBody) &&
       (!!el.querySelector(
@@ -139,6 +141,7 @@ export class ProfileHeaderController {
   private observer: ResizeObserver;
   private frame: number | null = null;
   private route = '';
+  private modalOpen = false;
   private identity = '';
   private stale: {
     follow: HTMLElement | null;
@@ -170,11 +173,22 @@ export class ProfileHeaderController {
     }
   };
 
-  reconcile(document: Document, settings: Settings, targets: Targets): void {
-    const header = profileHeaderTargets(document, settings, targets);
+  reconcile(
+    document: Document,
+    settings: Settings,
+    targets: Targets,
+    page: PageContext,
+  ): void {
+    this.modalOpen = page.modalOpen;
+    const header = profileHeaderTargets(document, settings, targets, page);
     const primary = primaryColumn(document);
     if (!header || !primary) {
       this.clear();
+      return;
+    }
+    // Native modals make their background inert/aria-hidden. Keep the existing
+    // shortcut geometry without rebinding or activating those background actions.
+    if (page.modalOpen && header === this.header && this.follow?.isConnected) {
       return;
     }
     const follow = queryAll(header, controls).find(
@@ -193,7 +207,7 @@ export class ProfileHeaderController {
         !!action(el) &&
         visible(el),
     );
-    const route = location.pathname.split('/')[1]?.toLowerCase() ?? '';
+    const route = page.pathname.split('/')[1]?.toLowerCase() ?? '';
     const identity = `${follow?.getAttribute('data-testid') ?? ''}:${header.querySelector('h1, h2, [role="heading"]')?.textContent ?? ''}`;
     if (this.route && this.route !== route) {
       this.stale = {
@@ -342,7 +356,7 @@ export class ProfileHeaderController {
   }
 
   private syncVisibility(): void {
-    if (!this.group || !this.follow) {
+    if (this.modalOpen || !this.group || !this.follow) {
       return;
     }
     const hidden = !this.shortcuts.size || !visible(this.follow);
@@ -377,6 +391,7 @@ export class ProfileHeaderController {
   private activate(kind: Action): void {
     const shortcut = this.shortcuts.get(kind);
     if (
+      this.modalOpen ||
       !shortcut ||
       !shortcut.source.isConnected ||
       this.route !== location.pathname.split('/')[1]?.toLowerCase() ||

@@ -208,6 +208,13 @@ for (const variant of ['classic', 'modern']) {
         ];
         const samples = [];
         for (const path of paths) {
+          if (path === '/compose/post') {
+            // Standalone compose replaces the page; a composer overlay retains it.
+            const primary = document.querySelector(
+              '[data-cleanx-primary], [data-testid="primaryColumn"], main[class*="--x-main-column-width"]',
+            )!;
+            primary.replaceWith(primary.cloneNode(true));
+          }
           history.pushState({}, '', path);
           const immediate = getComputedStyle(
             document.querySelector('#other-panel')!,

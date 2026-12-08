@@ -2,6 +2,7 @@ import type { Settings } from '../shared/settings.ts';
 import { dockTargets } from './dock.ts';
 import { mark, type Targets } from './effects.ts';
 import { navigationLabelTargets } from './navigation-labels.ts';
+import type { PageContext } from './page-context.ts';
 import {
   allowsMinimalLayout,
   navigationId,
@@ -58,9 +59,9 @@ export function navigationTargets(
   document: Document,
   settings: Settings,
   targets: Targets,
+  page: PageContext,
 ): void {
-  const minimal =
-    settings.minimalLayout && allowsMinimalLayout(location.pathname);
+  const minimal = settings.minimalLayout && allowsMinimalLayout(page.pathname);
   for (const nav of queryAll(document, selectors.navigation)) {
     const structure = navigationStructure(nav);
     if (structure && (minimal || settings.centerNavigation)) {

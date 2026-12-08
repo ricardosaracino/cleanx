@@ -1,6 +1,7 @@
 import type { Settings } from '../shared/settings.ts';
 import { contentWidthTargets } from './content-width.ts';
 import { mark, type Targets } from './effects.ts';
+import type { PageContext } from './page-context.ts';
 import { hideNumericText } from './profile.ts';
 import {
   allowsMinimalLayout,
@@ -127,12 +128,13 @@ export function timelineTargets(
   document: Document,
   settings: Settings,
   targets: Targets,
+  page: PageContext,
 ): void {
   const primary = primaryColumn(document);
-  const home = isHome(location.pathname);
-  const layoutAllowed = allowsMinimalLayout(location.pathname);
+  const home = isHome(page.pathname);
+  const layoutAllowed = allowsMinimalLayout(page.pathname);
   if (primary) {
-    contentWidthTargets(primary, settings, targets);
+    contentWidthTargets(primary, settings, targets, page);
     if (
       (settings.minimalLayout || settings.hideTimelineBorders) &&
       layoutAllowed
@@ -191,6 +193,9 @@ export function timelineTargets(
   }
 
   for (const sidebar of queryAll(document, selectors.sidebar)) {
+    if (sidebar.closest('dialog, [role="dialog"], [role="menu"]')) {
+      continue;
+    }
     const search = sidebar.querySelector(selectors.sidebarSearch);
     if (settings.hideSearch) {
       mark(targets, search);

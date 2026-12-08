@@ -29,7 +29,7 @@ let stopWatching: (() => void) | null = null;
 let initialized = false;
 let disposed = false;
 const effects = new Effects();
-const pageState = new PageState();
+const pageState = new PageState(routeChanged);
 const layout = new LayoutController(scheduleLayout);
 const profileHeader = new ProfileHeaderController(schedule, scheduleLayout);
 const following = new FollowingController();
@@ -51,16 +51,17 @@ function reconcile(): void {
     return;
   }
   pageState.update(document);
+  const page = pageState.context.current;
   ensureStyles();
   const targets: Targets = new Map();
-  navigationTargets(document, settings, targets);
-  timelineTargets(document, settings, targets);
-  profileTargets(document, settings, targets);
-  profileHeader.reconcile(document, settings, targets);
+  navigationTargets(document, settings, targets, page);
+  timelineTargets(document, settings, targets, page);
+  profileTargets(document, settings, targets, page);
+  profileHeader.reconcile(document, settings, targets, page);
   grokSummaryTargets(document, settings, targets);
   effects.apply(targets);
   scheduleLayout();
-  if (settings.followingDefault) {
+  if (settings.followingDefault && !page.modalOpen) {
     following.reconcile(document);
   }
   if (settings.hideTitleNotifications) {
@@ -92,7 +93,9 @@ function scheduleLayout(): void {
     if (!active || disposed || token !== generation) {
       return;
     }
-    const css = layout.styles(document, settings) + profileHeader.styles();
+    const css =
+      layout.styles(document, settings, pageState.context.current) +
+      profileHeader.styles();
     if (layoutStyle && layoutStyle.textContent !== css) {
       layoutStyle.textContent = css;
       // Measure once more after a changed width or navigation clearance applies.
@@ -111,10 +114,15 @@ function cancelWork(): void {
 }
 
 function routeChanged(): void {
-  if (active && !disposed) {
+  if (disposed) {
+    return;
+  }
+  if (active) {
     pageState.update(document);
     ensureStyles();
     schedule();
+  } else {
+    pageState.context.resolve(document);
   }
 }
 
@@ -146,6 +154,7 @@ function apply(next: Settings): void {
     title.clear(document);
   }
   settings = next;
+  pageState.context.resolve(document);
   if (!settings.enabled || countChanges(settings) === 0) {
     stopEffects();
     return;
@@ -202,12 +211,14 @@ function apply(next: Settings): void {
         'aria-selected',
         'aria-expanded',
         'aria-hidden',
+        'aria-modal',
         'aria-pressed',
         'aria-disabled',
         'aria-controls',
         'aria-haspopup',
         'disabled',
         'inert',
+        'open',
         'title',
         'd',
         'fill',
@@ -226,6 +237,7 @@ function apply(next: Settings): void {
 function dispose(): void {
   disposed = true;
   stopEffects();
+  pageState.context.dispose();
   stopWatching?.();
   window.removeEventListener('resize', schedule);
   window.removeEventListener('popstate', routeChanged);

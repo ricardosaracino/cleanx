@@ -3,6 +3,13 @@ import { expect, test } from '@playwright/test';
 import { launchCleanX } from '../support/extension.ts';
 import { layoutFixture, setPreferences } from '../support/layout.ts';
 import {
+  closeModal,
+  finishModalSamples,
+  openModal,
+  sampleModalLayout,
+  settleModal,
+} from '../support/modals.ts';
+import {
   addProfileConnections,
   addProfileToolbar,
 } from '../support/profile.ts';
@@ -86,6 +93,19 @@ for (const referenceFirst of [true, false]) {
           'fixed',
         );
         await expect(page.locator('#account')).toBeInViewport();
+        await settleModal(page);
+        const background = await sampleModalLayout(page);
+        await openModal(page, '/compose/post', 'url-first');
+        await expect(
+          page.getByRole('textbox', { name: 'Reply text' }),
+        ).toBeVisible();
+        await closeModal(page, '/alice', 'dom-first');
+        for (const frame of await finishModalSamples(page)) {
+          expect(frame.width).toBeCloseTo(background.width, 0);
+          expect(frame.left).toBeCloseTo(background.left, 0);
+          expect(frame.sidebar).toBe('hidden');
+          expect(frame.profile).toBe(true);
+        }
         await expect
           .poll(() =>
             page.evaluate(() => {

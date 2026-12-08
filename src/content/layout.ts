@@ -1,4 +1,5 @@
 import type { Settings } from '../shared/settings.ts';
+import type { PageContext } from './page-context.ts';
 import {
   allowsContentWidth,
   allowsMinimalLayout,
@@ -19,10 +20,10 @@ export class LayoutController {
     this.observer = new ResizeObserver(schedule);
   }
 
-  styles(document: Document, settings: Settings): string {
+  styles(document: Document, settings: Settings, page: PageContext): string {
     const minimal =
       settings.minimalLayout &&
-      allowsMinimalLayout(location.pathname) &&
+      allowsMinimalLayout(page.pathname) &&
       innerWidth >= 1100;
     const native =
       innerWidth >= 988
@@ -32,7 +33,7 @@ export class LayoutController {
       if (
         settings.timelineWidth !== null &&
         innerWidth >= 988 &&
-        allowsContentWidth(location.pathname) &&
+        allowsContentWidth(page.pathname) &&
         !primaryColumn(document)
       ) {
         return this.nativeStyles;

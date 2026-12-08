@@ -1,5 +1,6 @@
 import type { Settings } from '../shared/settings.ts';
 import { mark, type Targets } from './effects.ts';
+import type { PageContext } from './page-context.ts';
 import {
   allowsContentWidth,
   allowsMinimalLayout,
@@ -24,7 +25,7 @@ const landmarks = [
   'li[data-index]',
 ].join(',');
 const isolated =
-  'article, aside, [role="dialog"], [role="menu"], [role="tooltip"], [data-testid="HoverCard"], [data-slot*="hover-card"]';
+  'article, aside, dialog, [role="dialog"], [role="menu"], [role="tooltip"], [data-testid="HoverCard"], [data-slot*="hover-card"]';
 const loading = '[role="progressbar"], [role="status"]';
 const componentLoading = `${isolated}, ${selectors.sidebar}, button, [role="button"], a, video, [data-testid="videoPlayer"], [data-testid="tweetPhoto"], [data-testid="card.wrapper"]`;
 
@@ -69,11 +70,11 @@ export function contentWidthTargets(
   primary: Element,
   settings: Settings,
   targets: Targets,
+  page: PageContext,
 ): void {
   const custom =
-    settings.timelineWidth !== null && allowsContentWidth(location.pathname);
-  const minimal =
-    settings.minimalLayout && allowsMinimalLayout(location.pathname);
+    settings.timelineWidth !== null && allowsContentWidth(page.pathname);
+  const minimal = settings.minimalLayout && allowsMinimalLayout(page.pathname);
   if (!custom && !minimal) {
     return;
   }

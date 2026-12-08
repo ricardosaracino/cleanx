@@ -1,8 +1,29 @@
 # Validation record
 
-Version: **0.1.4** · Checked December 6, 2026 · Windows · Node.js 24.13.0.
+Version: **0.1.4** · Checked December 8, 2026 · Windows · Node.js 24.13.0.
 
-## Current build: profile controls and header shortcuts
+## Current build: stable background layout behind modals
+
+All 68 Chromium browser cases passed in the full run, including all four Minimal Twitter 6.6.0 coexistence cases. The eight new modal cases passed independently before the full run. Formatting, ESLint, strict TypeScript, and all eight unit tests passed. The production extension was rebuilt in `dist/`; version, preferences, permissions, and storage schema remain unchanged.
+
+- **Reproduction and correction:** With an 800px Minimal timeline, changing `/home` to `/compose/post` while opening a modal exposed a 320px sidebar and reduced the timeline to 600px in both original fixtures. Shared background-page context now keeps the sidebar hidden and preserves timeline position/width, navigation placement, floating search/trends, and profile styling across modal URL changes. Closing waits for URL restoration or actual page replacement, avoiding the search/trends flash caught during the focused tests.
+- **Modal lifecycle:** Both classic and modern fixtures cover Home and profiles, the real Post control, native dialogs, classic and modern modal surfaces, Reply, nested flow dialogs, browser Back/Forward, URL-before-DOM and DOM-before-URL opening/closing, and sidebar replacement. Frame sampling verifies stable background geometry and visibility. Dialog inputs and sidebar-like modal content retain their native sizing and visibility.
+- **Preferences and boundaries:** Tests cover 600/800/1000px selections at 1920/1100/1099/988px viewports, search/trends settings, pause/resume, disabling Minimal layout, and reset/re-enable while a modal is open. Direct Search, chat, settings, and standalone compose routes retain their existing behavior. Nonmodal portals, menus, and tooltips do not freeze routing; replacing background content releases its saved context.
+- **Coexistence:** All four real Minimal Twitter cases now also open and close a composer modal and verify the retained profile layout in both extension load orders.
+
+Commands:
+
+```powershell
+npm.cmd run build
+npx.cmd playwright test tests/browser/modals.spec.ts --reporter=line --output=.cache/modal-results
+npm.cmd run check
+$env:CLEANX_REFERENCE_PATH = '.cache/minimal-twitter'
+npm.cmd run test:e2e -- --reporter=line --output=.cache/modal-full-results
+```
+
+These checks use controlled fixtures with the real extensions. An authenticated live-X session was not available; verify Post/Reply opening and closing in the signed-in account after reloading the extension and refreshing X.
+
+## Previous build: profile controls and header shortcuts
 
 All 60 Chromium browser cases passed in the full run, including all four Minimal Twitter 6.6.0 coexistence cases. The seven added cases cover profile fields, header actions, notification menus, and category settings. After a final guard preserving ordinary website links labeled "Show translation", both classic and modern profile/card regressions passed again. Formatting, ESLint, strict TypeScript, and all eight unit tests passed. The production extension was rebuilt in `dist/`; version, permissions, and storage schema remain unchanged.
 

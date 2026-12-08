@@ -77,7 +77,7 @@ export const allowsMinimalLayout = (pathname: string) =>
 export function primaryColumn(document: Document): Element | null {
   return (
     queryAll(document, selectors.primary).find(
-      (element) => !element.closest('[role="dialog"], [role="menu"]'),
+      (element) => !element.closest('dialog, [role="dialog"], [role="menu"]'),
     ) ?? null
   );
 }

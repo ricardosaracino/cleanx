@@ -1,5 +1,6 @@
 import type { Settings } from '../shared/settings.ts';
 import { mark, type Targets } from './effects.ts';
+import type { PageContext } from './page-context.ts';
 import { localLinkPath, profileScopes, queryAll } from './selectors.ts';
 
 const protectedContent =
@@ -153,6 +154,7 @@ export function profileTargets(
   document: Document,
   settings: Settings,
   targets: Targets,
+  page: PageContext,
 ): void {
   if (
     ![
@@ -166,7 +168,7 @@ export function profileTargets(
   ) {
     return;
   }
-  for (const scope of profileScopes(document, location.pathname)) {
+  for (const scope of profileScopes(document, page.pathname)) {
     const fields: Element[] = [];
     const hideElement = (element: Element | null) => {
       if (element && safe(element, scope)) {
