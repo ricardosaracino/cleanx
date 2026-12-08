@@ -53,7 +53,7 @@ const reserved = new Set([
 
 export function isProfilePath(pathname: string): boolean {
   const match =
-    /^\/([a-zA-Z0-9_]{1,15})(?:\/(with_replies|media|highlights|articles|likes|reposts|followers|following|verified_followers|followers_you_follow|affiliates))?\/?$/.exec(
+    /^\/([a-zA-Z0-9_]{1,15})(?:\/(all|with_replies|media|highlights|articles|likes|reposts|followers|following|verified_followers|followers_you_follow|affiliates))?\/?$/.exec(
       pathname,
     );
   return !!match?.[1] && !reserved.has(match[1].toLowerCase());

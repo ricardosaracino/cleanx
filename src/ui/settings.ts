@@ -7,6 +7,7 @@ import {
   type LabelMode,
   loadSettings,
   navigationItems,
+  type ProfileDefaultPage,
   resetSettings,
   saveSettings,
   type Settings,
@@ -53,6 +54,16 @@ function render(): void {
         `<label class="segment"><input type="radio" name="navigationLabels" value="${value}"><span>${label}</span></label>`,
     )
     .join('')}</div></fieldset></div>`;
+  const profilePage = `<div class="label-mode profile-default"><fieldset aria-describedby="profile-default-help"><legend>Default profile page</legend><div class="segments">${Object.entries(
+    { default: 'Default', all: 'Posts All', photos: 'Photos' },
+  )
+    .map(
+      ([value, label]) =>
+        `<label class="segment"><input type="radio" name="profileDefaultPage" value="${value}"><span>${label}</span></label>`,
+    )
+    .join(
+      '',
+    )}</div></fieldset><p class="profile-intro" id="profile-default-help">Choose the starting view for your next profile visit. Default follows X.</p></div>`;
 
   find('sections').innerHTML =
     section(
@@ -78,7 +89,7 @@ function render(): void {
       'profile',
       'Profile',
       'person',
-      `<p class="profile-intro">Hide details on profile pages and hover cards.</p><div class="card">${(['hideBio', 'hideProfessionalCategory', 'hideLocation', 'hideWebsite', 'hideFollowCount', 'hideMutualFollowers'] as BooleanKey[]).map((key) => row(key)).join('')}</div>`,
+      `<div class="card">${profilePage}</div><div class="card profile-details"><p class="profile-intro">Hide details on profile pages and hover cards.</p>${(['hideBio', 'hideProfessionalCategory', 'hideLocation', 'hideWebsite', 'hideFollowCount', 'hideMutualFollowers'] as BooleanKey[]).map((key) => row(key)).join('')}</div>`,
       '<span class="new-badge">NEW</span>',
     );
 
@@ -123,6 +134,11 @@ function syncUI(): void {
     '[name=navigationLabels]',
   )) {
     input.checked = input.value === settings.navigationLabels;
+  }
+  for (const input of document.querySelectorAll<HTMLInputElement>(
+    '[name=profileDefaultPage]',
+  )) {
+    input.checked = input.value === settings.profileDefaultPage;
   }
 }
 
@@ -200,6 +216,13 @@ async function init(): Promise<void> {
     .forEach((input) =>
       input.addEventListener('change', () =>
         update({ navigationLabels: input.value as LabelMode }),
+      ),
+    );
+  document
+    .querySelectorAll<HTMLInputElement>('[name=profileDefaultPage]')
+    .forEach((input) =>
+      input.addEventListener('change', () =>
+        update({ profileDefaultPage: input.value as ProfileDefaultPage }),
       ),
     );
   find('reset').addEventListener('click', () => {

@@ -99,11 +99,13 @@ export type BooleanSetting = {
   description?: string;
 };
 export type LabelMode = 'default' | 'always' | 'hover' | 'never';
+export type ProfileDefaultPage = 'default' | 'all' | 'photos';
 export type Settings = {
   version: 1;
   enabled: boolean;
   timelineWidth: number | null;
   navigationLabels: LabelMode;
+  profileDefaultPage: ProfileDefaultPage;
 } & Record<BooleanKey, boolean> &
   Record<NavigationKey, boolean>;
 type SettingKey = Exclude<keyof Settings, 'version'>;
@@ -119,6 +121,7 @@ const settingKeys: SettingKey[] = [
   'enabled',
   'timelineWidth',
   'navigationLabels',
+  'profileDefaultPage',
   ...toggleKeys,
 ];
 export const timelineWidths = [
@@ -134,6 +137,7 @@ export function defaultSettings(): Settings {
     enabled: true,
     timelineWidth: null,
     navigationLabels: 'default',
+    profileDefaultPage: 'default',
     ...flags,
   };
 }
@@ -159,6 +163,11 @@ export function normalizeSettings(input: Record<string, unknown>): Settings {
   ) {
     output.navigationLabels = input.navigationLabels as LabelMode;
   }
+  if (
+    ['default', 'all', 'photos'].includes(input.profileDefaultPage as string)
+  ) {
+    output.profileDefaultPage = input.profileDefaultPage as ProfileDefaultPage;
+  }
   return output;
 }
 
@@ -174,7 +183,8 @@ export function countChanges(settings: Settings): number {
   return (
     toggleKeys.filter((key) => settings[key]).length +
     Number(settings.timelineWidth !== null) +
-    Number(settings.navigationLabels !== 'default')
+    Number(settings.navigationLabels !== 'default') +
+    Number(settings.profileDefaultPage !== 'default')
   );
 }
 

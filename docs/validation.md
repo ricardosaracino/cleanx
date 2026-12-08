@@ -2,6 +2,24 @@
 
 Version: **0.1.5** · Checked December 8, 2026 · Windows · Node.js 24.13.0.
 
+## Current build: default profile page
+
+The Profile section now has Default / Posts All / Photos segments using the same markup and visual styles as Navigation labels. Posts All targets `/username/all`; Photos targets `/username/media?filter=photo`. Defaults remain neutral. The preference applies on the next main-profile entry and preserves explicit tab links, manual choices, and Back/Forward. `/username/all` is recognized by the existing profile and layout controls.
+
+All 22 new Chromium fixture cases passed, along with 34 existing settings, navigation, profile, and modal cases. The new cases verify native click and pointer-driven menus, delayed hydration, URL and rendered-view changes, document identity, and document-request counts. Synchronous and asynchronous full-page fallbacks are blocked, including callbacks arriving after timeout or pause. Missing choices, unrelated menus, user input, pause, reset, and modals leave the current view usable. Settings persistence, reset, synchronization, keyboard navigation, and the 320px layout passed; screenshots of both segmented groups were visually compared.
+
+Formatting, ESLint, strict TypeScript, and all nine unit tests passed. Version 0.1.5, permissions, and storage schema version 1 are retained. The former Timeline Photos switch is not restored.
+
+Commands:
+
+```powershell
+npm.cmd run check
+npm.cmd run test:e2e -- profile-default.spec.ts
+npm.cmd run test:e2e -- extension.spec.ts navigation-controls.spec.ts profile.spec.ts modals.spec.ts
+```
+
+Signed-in X verification is still pending. The public request for the supplied `/momokashinryu14/all` profile redirected to login; fixture results do not establish the DOM or event handling of an authenticated rollout. On a signed-in profile, confirm both destinations, no additional document load, and manual Media-menu operation from Videos and Photos.
+
 ## 0.1.5 version and package verification
 
 The patch increment updates release metadata and current release references. Dependency versions, extension permissions, and storage schema version 1 remain unchanged.

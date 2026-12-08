@@ -11,6 +11,7 @@ import { LayoutController } from './layout.ts';
 import { navigationTargets } from './navigation.ts';
 import { PageState } from './page-state.ts';
 import { profileTargets } from './profile.ts';
+import { ProfileDefaultController } from './profile-default.ts';
 import { isHome, selectors } from './selectors.ts';
 import { createStyles } from './styles.ts';
 import { FollowingController, timelineTargets } from './timeline.ts';
@@ -31,6 +32,7 @@ const effects = new Effects();
 const pageState = new PageState(routeChanged);
 const layout = new LayoutController(scheduleLayout);
 const following = new FollowingController();
+const profileDefault = new ProfileDefaultController(schedule);
 const title = new TitleController();
 
 function ensureStyles(): void {
@@ -57,6 +59,7 @@ function reconcile(): void {
   profileTargets(document, settings, targets, page);
   grokSummaryTargets(document, settings, targets);
   effects.apply(targets);
+  profileDefault.reconcile(document, page);
   scheduleLayout();
   if (settings.followingDefault && !page.modalOpen) {
     following.reconcile(document);
@@ -119,6 +122,7 @@ function routeChanged(): void {
   } else {
     pageState.context.resolve(document);
   }
+  profileDefault.reconcile(document, pageState.context.current);
 }
 
 function stopEffects(): void {
@@ -131,6 +135,7 @@ function stopEffects(): void {
   layout.clear();
   title.clear(document);
   following.reset();
+  profileDefault.clear();
   style?.remove();
   style = null;
   layoutStyle?.remove();
@@ -147,8 +152,10 @@ function apply(next: Settings): void {
   if (settings.hideTitleNotifications && !next.hideTitleNotifications) {
     title.clear(document);
   }
+  profileDefault.configure(next);
   settings = next;
   pageState.context.resolve(document);
+  profileDefault.reconcile(document, pageState.context.current);
   if (!settings.enabled || countChanges(settings) === 0) {
     stopEffects();
     return;
@@ -222,6 +229,7 @@ function dispose(): void {
   disposed = true;
   stopEffects();
   pageState.context.dispose();
+  profileDefault.dispose();
   stopWatching?.();
   window.removeEventListener('resize', schedule);
   window.removeEventListener('popstate', routeChanged);

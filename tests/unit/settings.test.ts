@@ -18,6 +18,7 @@ test('install defaults are neutral even with the master switch enabled', () => {
   assert.equal(countChanges(settings), 0);
   assert.equal(settings.timelineWidth, null);
   assert.equal(settings.navigationLabels, 'default');
+  assert.equal(settings.profileDefaultPage, 'default');
   assert.equal(settings.hideGrokSummaries, false);
   assert.equal(settings.hideProfessionalCategory, false);
   assert.equal(settings.hideAccountButton, false);
@@ -84,6 +85,7 @@ test('reset removes retired preferences while preserving unrelated storage', asy
     'cleanx.hideProfessionalCategory': true,
     'cleanx.hideAccountButton': true,
     'cleanx.hideMore': true,
+    'cleanx.profileDefaultPage': 'photos',
     unrelated: 'keep',
   };
   const previous = globalThis.chrome;
@@ -130,6 +132,7 @@ test('profile detection excludes application routes and status pages', () => {
   for (const path of [
     '/alice',
     '/alice/media',
+    '/alice/all',
     '/ALICE/with_replies',
     '/alice/followers_you_follow',
   ]) {
@@ -145,6 +148,39 @@ test('profile detection excludes application routes and status pages', () => {
     '/some-long-handle-over15',
   ]) {
     assert.equal(isProfilePath(path), false, path);
+  }
+});
+
+test('profile default accepts only supported destinations and counts as one preference', async () => {
+  for (const value of ['all', 'photos']) {
+    const settings = fromStorage({ 'cleanx.profileDefaultPage': value });
+    assert.equal(settings.profileDefaultPage, value);
+    assert.equal(countChanges(settings), 1);
+  }
+  for (const value of ['default', 'video', '/alice/all', true, null, 1]) {
+    const settings = fromStorage({ 'cleanx.profileDefaultPage': value });
+    assert.equal(settings.profileDefaultPage, 'default');
+    assert.equal(countChanges(settings), 0);
+  }
+  let saved: unknown;
+  const previous = globalThis.chrome;
+  globalThis.chrome = {
+    storage: {
+      local: {
+        set: async (value: unknown) => {
+          saved = value;
+        },
+      },
+    },
+  } as unknown as typeof chrome;
+  try {
+    await saveSettings({ profileDefaultPage: 'photos' });
+    assert.deepEqual(saved, {
+      'cleanx.version': 1,
+      'cleanx.profileDefaultPage': 'photos',
+    });
+  } finally {
+    globalThis.chrome = previous;
   }
 });
 

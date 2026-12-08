@@ -15,12 +15,12 @@ Every customization starts off. The master switch enables the extension without 
 
 ## Controls
 
-| Section         | Available controls                                                                                                                                         |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Timeline        | Minimal layout, 600–1000px width, Following preference, trends, individual engagement counts, ads, suggestions, Home tabs, timeline and post borders       |
-| Left Navigation | Hide individual menu items, including Calls and Creator Studio; logo, account button, More, labels, centering, unread badges, and the closed Grok launcher |
-| Interface       | Open Sans on X, Grok AI summary buttons, sidebar search visibility and transparency, Post button, notification counts in the browser title                 |
-| Profile         | Hide bio and translation, professional category, location, website, follower/following links, and followers you follow on profiles and hover cards         |
+| Section         | Available controls                                                                                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Timeline        | Minimal layout, 600–1000px width, Following preference, trends, individual engagement counts, ads, suggestions, Home tabs, timeline and post borders                     |
+| Left Navigation | Hide individual menu items, including Calls and Creator Studio; logo, account button, More, labels, centering, unread badges, and the closed Grok launcher               |
+| Interface       | Open Sans on X, Grok AI summary buttons, sidebar search visibility and transparency, Post button, notification counts in the browser title                               |
+| Profile         | Default profile page; hide bio and translation, professional category, location, website, follower/following links, and followers you follow on profiles and hover cards |
 
 The 500px-wide settings popup and full-page options view share preferences. The popup scrolls vertically within a 590px maximum height. Changes apply to open tabs automatically. **Pause** keeps your choices; **Reset defaults** clears them. Minimal layout avoids chat, search, and settings layouts. The trends exception requires Minimal layout and sufficient space beside the timeline; hiding trends takes precedence. Profile controls do not change your saved account information.
 
@@ -32,6 +32,8 @@ Minimal layout keeps the right sidebar hidden when resizing, including below 110
 
 Opening Post, Reply, or another recognized modal preserves the layout of the page behind it, including timeline width, navigation, profile headers, and floating search/trends preferences. Closing a modal, browser Back/Forward, and nested dialogs retain that background until navigation restores or replaces the page. Standalone compose pages retain their native layout.
 
+**Default profile page** uses the same segmented buttons as **Navigation labels**. **Default** leaves X's behavior unchanged, **Posts All** selects `/username/all`, and **Photos** selects `/username/media?filter=photo`. A saved choice applies once on your next visit to a profile's main URL. Explicit tab/filter links, manual tab changes, and Back/Forward keep their native behavior. CleanX activates X's native controls and blocks full-page fallback navigation; it never reloads the page to apply this preference. If the controls are unavailable or the switch cannot complete within five seconds, the current view stays usable.
+
 Profile headers use X's native sticky behavior, following Minimal Twitter's Sticky Header setting. X controls the available Follow/Following button, its visibility, and its actions. CleanX adds no Message or notification shortcuts; the original profile controls remain in place. Desktop Minimal layout hides profile Search on full profiles and their content tabs. Turning Minimal layout off, pausing CleanX, or resizing below 1100px restores Search.
 
 Timeline width offers 600–1000px in 50px increments, plus Default. It applies to Home, profiles and their tabs, notifications, Explore, bookmarks, lists, communities, post details, and search. It expands content and page-loading wrappers inside the column and adjusts to available space beside native sidebars. Chat, standalone Grok, settings, and compose flows retain their native widths. **Hide floating Grok button** hides recognized collapsed launchers, including nested and stateless dock variants; opened conversations remain usable. **Hide Grok AI summaries** independently hides contextual summary and explanation buttons in content and action menus. The Grok navigation control remains separate.
@@ -40,7 +42,7 @@ View, Reply, Repost, and Like counts are individual rows under **Hide distractio
 
 Every Profile switch also applies to recognized hover cards. **Bio** hides its translation control and recognized translated text together with the biography. **Professional category** independently hides the account's category. **Followers and following** hides counts and links while keeping the Follow/Following action available. Empty field wrappers collapse and return when their settings are switched off.
 
-Zen Writer Mode, the Photos tab, a custom CSS editor, and Typefully integrations are not included.
+Zen Writer Mode, an additional Photos tab, a custom CSS editor, and Typefully integrations are not included. The profile default uses X's existing Photos filter.
 
 ## Alongside Minimal Twitter
 
