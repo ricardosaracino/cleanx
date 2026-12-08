@@ -6,6 +6,7 @@ import {
   allowsMinimalLayout,
   isHome,
   isProfileContent,
+  isSearch,
   pageShell,
   primaryColumn,
   queryAll,
@@ -39,6 +40,7 @@ export class PageState {
         allowsContentWidth(path) && 'content',
         allowsMinimalLayout(path) && 'minimal',
         isHome(path) && 'home',
+        isSearch(path) && 'search',
         isProfileContent(path) && 'profile',
       ]
         .filter(Boolean)

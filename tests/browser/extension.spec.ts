@@ -512,7 +512,7 @@ test('virtualized ads collapse while ordinary video tracking wrappers remain vis
   }
 });
 
-test('minimal layout restores chat and search layouts when navigating away from Home', async () => {
+test('minimal layout includes Search and restores native chat and settings layouts', async () => {
   const app = await launchCleanX();
   try {
     await app.context.route('https://x.com/**', async (route) =>
@@ -528,20 +528,29 @@ test('minimal layout restores chat and search layouts when navigating away from 
       timelineWidth: 800,
     });
     await expect(page.locator('[data-cleanx-layout]')).toHaveCount(1);
-    for (const path of ['/i/chat', '/search']) {
+    for (const path of ['/i/chat', '/settings/display']) {
       await page.evaluate(
         (pathname) => history.pushState({}, '', pathname),
         path,
       );
       await expect(page.locator('[data-cleanx-layout]')).toHaveCount(0);
-      await expect(page.locator('[data-cleanx-primary]')).toHaveCount(
-        path === '/search' ? 1 : 0,
-      );
+      await expect(page.locator('[data-cleanx-primary]')).toHaveCount(0);
       await expect(page.locator('[data-cleanx-sidebar]')).toHaveCount(0);
       await expect(
         page.locator('[data-cleanx-nav-fixed], [data-cleanx-compose]'),
       ).toHaveCount(0);
     }
+    await page.evaluate(() => history.pushState({}, '', '/search'));
+    await expect(page.locator('[data-cleanx-layout]')).toHaveCount(1);
+    await expect(page.locator('[data-cleanx-primary]')).toHaveCount(1);
+    await expect(page.locator('[data-cleanx-sidebar]')).toHaveCSS(
+      'display',
+      'none',
+    );
+    await expect(page.locator('[data-cleanx-compose]')).toHaveCSS(
+      'position',
+      'fixed',
+    );
   } finally {
     await app.close();
   }

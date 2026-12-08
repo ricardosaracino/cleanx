@@ -246,7 +246,7 @@ for (const variant of ['classic', 'modern']) {
         return samples;
       });
       for (const sample of transitions) {
-        const native = /^\/(?:search|settings|compose|i\/)/.test(sample.path);
+        const native = /^\/(?:settings|compose|i\/)/.test(sample.path);
         expect(sample.immediate, sample.path).toBe(
           native ? 'visible' : 'hidden',
         );
@@ -271,7 +271,7 @@ for (const variant of ['classic', 'modern']) {
         };
         return [await move('back'), await move('forward')];
       });
-      expect(historyFrames).toEqual(['visible', 'hidden']);
+      expect(historyFrames).toEqual(['hidden', 'hidden']);
       await page.evaluate(() => history.pushState({}, '', '/home'));
       await expect(page.locator('#trends')).toBeVisible();
       await setPreferences(app.settings, {

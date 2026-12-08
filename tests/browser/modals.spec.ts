@@ -12,7 +12,7 @@ import {
 import { addProfileToolbar } from '../support/profile.ts';
 
 for (const variant of ['classic', 'modern']) {
-  for (const path of ['/home', '/alice']) {
+  for (const path of ['/home', '/alice', '/search']) {
     test(`${variant}: ${path} keeps its layout through composer and modal history`, async () => {
       const app = await launchCleanX();
       try {
@@ -37,6 +37,9 @@ for (const variant of ['classic', 'modern']) {
         const baseline = await sampleModalLayout(page);
         expect(baseline.width).toBe(800);
         expect(baseline.sidebar).toBe('hidden');
+        if (path === '/search') {
+          expect(baseline.sidebarDisplay).toBe('none');
+        }
         expect(baseline.profile).toBe(path === '/alice');
 
         // Exercise the actual Post control, including browser Back/Forward.
@@ -92,6 +95,10 @@ for (const variant of ['classic', 'modern']) {
           });
           await settleModal(page);
           await closeModal(page, path, order);
+        }
+        if (path === '/search') {
+          await openModal(page, '/alice/status/123/photo/1', 'url-first');
+          await closeModal(page, path, 'dom-first');
         }
         const frames = await finishModalSamples(page);
         expect(frames.length).toBeGreaterThan(8);
@@ -190,12 +197,7 @@ for (const variant of ['classic', 'modern']) {
       });
       const page = await app.context.newPage();
       await page.setViewportSize({ width: 1920, height: 916 });
-      for (const path of [
-        '/search',
-        '/i/chat',
-        '/settings/display',
-        '/compose/post',
-      ]) {
+      for (const path of ['/i/chat', '/settings/display', '/compose/post']) {
         await page.goto(`https://x.com${path}`);
         await expect(page.locator('#cleanx-styles')).toBeAttached();
         await settleModal(page);
@@ -217,6 +219,14 @@ for (const variant of ['classic', 'modern']) {
         );
         history.pushState({}, '', '/search');
       });
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-cleanx-route',
+        'content minimal search',
+      );
+      await expect(
+        page.locator('[data-testid="sidebarColumn"], main ~ aside'),
+      ).toBeHidden();
+      await page.evaluate(() => history.pushState({}, '', '/i/chat'));
       await expect(
         page.locator('[data-testid="sidebarColumn"], main ~ aside'),
       ).toBeVisible();

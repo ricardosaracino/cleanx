@@ -12,6 +12,7 @@ export function createStyles(settings: Settings, fontURL: string): string {
   const content = ':where(html[data-cleanx-route~="content"])';
   const profile = ':where(html[data-cleanx-route~="profile"])';
   const home = ':where(html[data-cleanx-route~="home"])';
+  const searchPage = ':where(html[data-cleanx-route~="search"])';
   const primary = pageTarget(`[data-cleanx-primary],${selectors.primary}`);
   const frame = pageTarget(`[data-cleanx-frame],${pageShell.frame}`);
   const columns = pageTarget(`[data-cleanx-columns],${pageShell.columns}`);
@@ -37,6 +38,7 @@ export function createStyles(settings: Settings, fontURL: string): string {
     rules.push(`
     ${minimal} ${sidebar}{visibility:hidden!important;width:0!important;max-width:0!important;min-width:0!important;flex:0 0 0px!important;margin:0!important;padding:0!important}
     ${minimal} ${sidebar} *{visibility:hidden!important}
+    ${searchPage} ${sidebar}{display:none!important}
     @media(width < 1100px){${minimal} ${sidebar}{display:none!important}}
     @media(min-width:1100px){
       ${minimal} ${frame}{max-width:none!important;width:100%!important;padding-inline:0!important}

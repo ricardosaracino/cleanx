@@ -67,12 +67,13 @@ export const isProfileContent = (pathname: string) =>
 
 export const isHome = (pathname: string) =>
   pathname === '/home' || pathname === '/';
+export const isSearch = (pathname: string) =>
+  /^\/search(?:\/|$)/.test(pathname);
 export const allowsContentWidth = (pathname: string) =>
   !/^\/(?:messages|settings|compose|i\/(?:chat|grok|flow))(?:\/|$)/.test(
     pathname,
   );
-export const allowsMinimalLayout = (pathname: string) =>
-  allowsContentWidth(pathname) && !/^\/search(?:\/|$)/.test(pathname);
+export const allowsMinimalLayout = allowsContentWidth;
 
 export function primaryColumn(document: Document): Element | null {
   return (

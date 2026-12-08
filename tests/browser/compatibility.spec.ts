@@ -139,6 +139,11 @@ for (const referenceFirst of [true, false]) {
         await renderContentPage(page, '/notifications');
         await expect(page.locator('#page-shell')).toHaveCSS('width', '998px');
         await expect(page.locator('#content-row')).toHaveCSS('width', '998px');
+        await renderContentPage(page, '/search?q=cleanx');
+        await expect(
+          page.locator('[data-testid="sidebarColumn"], main ~ aside'),
+        ).toHaveCSS('display', 'none');
+        await expect(page.locator('#page-shell')).toHaveCSS('width', '998px');
       } finally {
         await app.close();
       }

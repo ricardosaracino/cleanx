@@ -122,10 +122,12 @@ for (const variant of ['classic', 'modern']) {
       });
       expect(replacement).toEqual(['none', 'none']);
 
-      for (const path of ['/search', '/messages', '/settings/display']) {
+      for (const path of ['/messages', '/settings/display']) {
         await page.evaluate((path) => history.pushState({}, '', path), path);
         await expect(sidebar).toBeVisible();
       }
+      await page.evaluate(() => history.pushState({}, '', '/search'));
+      await expect(sidebar).toBeHidden();
       await page.evaluate(() => history.pushState({}, '', '/alice'));
       await expect(sidebar).toBeHidden();
       await setPreferences(app.settings, { minimalLayout: false });
