@@ -41,6 +41,12 @@ for (const referenceFirst of [true, false]) {
         await addNavigationCases(page);
         await addProfileToolbar(page);
         await addProfileConnections(page);
+        await page.locator('#timeline-cap').evaluate((timeline) => {
+          timeline.insertAdjacentHTML(
+            'beforeend',
+            '<div id="profile-suggestions"><div><h2>Follower suggestions</h2></div><div><a href="/bob"><span class="x-avatar">B</span>Bob</a><button>Follow</button></div></div>',
+          );
+        });
         await expect(
           page.locator('link[id^="mt-"], style[id^="mt-"]').first(),
         ).toBeAttached();
@@ -57,6 +63,7 @@ for (const referenceFirst of [true, false]) {
           hideGrokSummaries: true,
           hideFollowCount: true,
           hideMutualFollowers: true,
+          hideSuggestions: true,
           navigationLabels: 'never',
         });
         await expect(page.locator('#bio')).toBeHidden();
@@ -68,6 +75,7 @@ for (const referenceFirst of [true, false]) {
           'following-link',
           'followers-link',
           'mutual-frame',
+          'profile-suggestions',
         ]) {
           await expect(page.locator(`#${id}`)).toBeHidden();
         }
@@ -131,6 +139,7 @@ for (const referenceFirst of [true, false]) {
         await expect(page.locator('#following-link')).toBeVisible();
         await expect(page.locator('#mutual-frame')).toBeVisible();
         await expect(page.locator('#profile-summary')).toBeVisible();
+        await expect(page.locator('#profile-suggestions')).toBeVisible();
         await expect(page.locator('[id^="mt-style-"]')).toHaveCount(
           referenceStyles,
         );

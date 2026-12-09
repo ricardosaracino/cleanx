@@ -24,6 +24,11 @@ export function createStyles(settings: Settings, fontURL: string): string {
   const sidebar = pageTarget(`[data-cleanx-sidebar],${selectors.sidebar}`);
   const search = `:is([data-cleanx-float-search],${selectors.sidebarSearch})`;
   const trends = `:is([data-cleanx-float-trends],${selectors.trends})`;
+  if (settings.hideSuggestions) {
+    rules.push(
+      '[data-cleanx-collapsed-suggestion]{height:1px!important;min-height:1px!important;max-height:1px!important;overflow:hidden!important;visibility:hidden!important;padding-block:0!important;margin-block:0!important}',
+    );
+  }
   if (settings.hidePromoted) {
     rules.push(
       '[data-cleanx-collapsed-ad],html[data-app-version] main li[data-index]:has(article div > a:not([href*="/status/"]) + button[data-slot="xds-menu-trigger"]){height:1px!important;min-height:1px!important;max-height:1px!important;overflow:hidden!important;visibility:hidden!important;padding-block:0!important;margin-block:0!important}',

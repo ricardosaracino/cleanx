@@ -44,6 +44,8 @@ View, Reply, Repost, Like, and Bookmark counts are individual rows under **Hide 
 
 Every Profile switch also applies to recognized hover cards. **Bio** hides its translation control and recognized translated text together with the biography. **Professional category** independently hides the account's category. **Followers and following** hides counts and links while keeping the Follow/Following action available. Empty field wrappers collapse and return when their settings are switched off.
 
+**Follow suggestions**, under **Timeline → Hide distractions**, also hides recognized recommendation cards, account carousels, and groups of suggestion rows on profiles and their content tabs. It works independently of Minimal layout and includes sidebar recommendations. Follower directories and people-search results remain available. Turning the switch off, pausing, or resetting restores the original content and controls.
+
 Zen Writer Mode, an additional Photos tab, a custom CSS editor, and Typefully integrations are not included. The profile default uses X's existing Photos filter.
 
 ## Alongside Minimal Twitter

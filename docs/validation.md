@@ -1,8 +1,28 @@
 # Validation record
 
-Version: **0.1.5** · Checked December 8, 2026 · Windows · Node.js 24.13.0.
+Version: **0.1.5** · Checked December 9, 2026 · Windows · Node.js 24.13.0.
 
-## Current build: default profile page
+## Current build: profile follow suggestions
+
+The existing Follow suggestions switch now recognizes nested native/ARIA headings, `div` cards with account evidence, the “Follower suggestions” label, adjacent suggestion rows with their connect-people footer, and accessible-list account carousels. The comparison used Minimal Twitter 6.6.0 at `f6c4c8282d722a6d4f2f92d41d3b80157563177a`; its carousel selector covered a structure missed by the old matcher. Plain cards disappear completely, and dedicated virtualized rows retain a 1px height with no vertical padding or margins. Settings, version, permissions, and storage schema remain unchanged.
+
+All eight new classic/modern Chromium cases passed. Coverage includes Minimal layout on/off, delayed text and card insertion, replacement, recycled post rows and footer links, row-attribute changes, Home/profile-tab navigation, retained profile context behind a composer, and complete restoration on switch-off, pause, and reset. A restored native Follow button still responds to clicks. Negative cases cover follower directories, people search, Lists and media carousels, mixed-content modules, external profile links, posts, biographies, hover cards, popovers, tooltips, forms, editors, menus, and dialogs.
+
+All 28 existing extension/profile/compatibility cases passed, including four actual Minimal Twitter coexistence cases across both layouts and load orders. Those cases now check the additional profile recommendation card and its restoration while the reference extension's styles remain intact. Formatting, ESLint, strict TypeScript, all nine unit tests, and the production build passed. The unpacked extension was rebuilt in `dist/`; no store release or ZIP was generated for this change.
+
+Commands:
+
+```powershell
+npm.cmd run build
+npm.cmd run check
+npx.cmd playwright test tests/browser/suggestions.spec.ts --reporter=line --output=.cache/suggestions-tests
+$env:CLEANX_REFERENCE_PATH = '.cache/minimal-twitter'
+npx.cmd playwright test tests/browser/extension.spec.ts tests/browser/profile.spec.ts tests/browser/profile-controls.spec.ts tests/browser/compatibility.spec.ts --reporter=line --output=.cache/suggestions-regressions
+```
+
+The user's intermittent signed-in recommendation card was not captured or reproduced live. These results establish the fixture-backed matching fixes, not the exact DOM of that rollout. With Follow suggestions already enabled, confirm the reported card stays hidden on a signed-in profile after navigation and scrolling; turning the switch off should restore its native controls.
+
+## Default profile page
 
 The Profile section now has Default / Posts All / Photos segments using the same markup and visual styles as Navigation labels. Posts All targets `/username/all`; Photos targets `/username/media?filter=photo`. Defaults remain neutral. The preference applies on the next main-profile entry and preserves explicit tab links, manual choices, and Back/Forward. `/username/all` is recognized by the existing profile and layout controls.
 

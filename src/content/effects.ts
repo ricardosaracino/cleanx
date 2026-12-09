@@ -1,6 +1,7 @@
 type Mark =
   | 'hidden'
   | 'collapsed-ad'
+  | 'collapsed-suggestion'
   | 'primary'
   | 'width-native'
   | 'width-frame'

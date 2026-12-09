@@ -201,6 +201,7 @@ function apply(next: Settings): void {
         'style',
         'href',
         'data-testid',
+        'data-index',
         'data-icon',
         'data-slot',
         'role',

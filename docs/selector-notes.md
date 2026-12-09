@@ -32,6 +32,16 @@ The audit found all 18 source modules, dependencies, and packaged assets in use.
 
 ## Layout and feature maintenance
 
+### Follow suggestions
+
+The December 9, 2026 comparison checked Minimal Twitter 6.6.0 at `f6c4c8282d722a6d4f2f92d41d3b80157563177a`, still its upstream head. Its [Topics to follow implementation](https://github.com/typefully/minimal-twitter/blob/f6c4c8282d722a6d4f2f92d41d3b80157563177a/content-scripts/src/modules/options/timeline.js#L109-L131) includes an accessible-list carousel selector that CleanX previously omitted, with a Lists-timeline exception. Browser probes also confirmed that CleanX's old shallow `h2` matcher missed nested headings, ARIA headings, `div` cards, the “Follower suggestions” label, and recommendations split across timeline cells. These are controlled reproductions of matching gaps; the user's intermittent signed-in card was not captured.
+
+`suggestions.ts` retains explicit recommendation IDs and scopes heading/row heuristics to Home, profile content routes, and recognized sidebars. Exact normalized headings identify bounded cards; generic `div` cards additionally require classic `UserCell` markup or a modern avatar, same-origin profile link, and Follow action. A heading-only timeline cell anchors consecutive account rows and an optional same-origin `/i/connect_people` footer, stopping at unrelated content. Native and ARIA headings work through deeper wrappers, but enclosing feeds, posts, profile details, and unrelated headings prevent climbing further. Follower directories and people-search results do not use these primary-column heuristics.
+
+The carousel fallback adds account evidence to the reference pattern and retains the Lists-timeline exception. Posts, hover cards, popovers, forms, editing surfaces, menus, dialogs, and unrelated media carousels remain native. Plain cards use reversible hide markers; dedicated virtualized rows use `data-cleanx-collapsed-suggestion` and a 1px measured height without padding or vertical margins. Mixed rows retain unrelated content. No React nodes or native styles are removed. The existing reconciliation lifecycle observes `data-index` as well as heading, link, role, and test-ID changes, so recycled rows lose stale markers. Background routing during modals, switch-off, pause, and reset use the existing shared lifecycle.
+
+### Existing layout and feature adapters
+
 `placementTracking` also appears around ordinary videos. A promoted article must be present before hiding that wrapper. For virtualized ad rows, preserve a 1px measured height: zero can make X's virtualizer substitute a large estimated height. Never remove React-owned nodes.
 
 Controls use `data-cleanx-*` attributes, a stable feature stylesheet, and a separate stylesheet for measured layout values. Route flags update without recreating the feature stylesheet or restarting native animations. Cleanup restores original attribute values only while they still equal CleanX's last write, preserving changes made by X or another extension. Other extensions' stylesheet nodes remain untouched. No custom CSS, remote selector updates, X API calls, or main-world script injection is used.

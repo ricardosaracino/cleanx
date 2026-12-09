@@ -10,6 +10,7 @@ import {
   queryAll,
   selectors,
 } from './selectors.ts';
+import { suggestionTargets } from './suggestions.ts';
 
 function isTrends(section: Element): boolean {
   return (
@@ -245,33 +246,7 @@ export function timelineTargets(
     });
   }
   if (settings.hideSuggestions) {
-    queryAll(
-      document,
-      '[data-testid="whoToFollow"], [data-testid="UserRecommendations"], aside[aria-label="Who to follow"]',
-    ).forEach((el) => mark(targets, el));
-    queryAll(document, 'section, aside')
-      .filter((el) => !el.closest('article'))
-      .forEach((el) => {
-        const heading =
-          el
-            .querySelector(':scope > h2, :scope > div > h2')
-            ?.textContent?.trim() ?? '';
-        if (
-          /^(Who to follow|You might like|Topics to follow|Suggested for you)$/i.test(
-            heading,
-          )
-        ) {
-          mark(targets, el);
-        }
-      });
-    if (home && primary) {
-      queryAll(
-        primary,
-        'a[href*="/i/flow/topics_selector"], a[href*="/i/topics/picker/home"]',
-      ).forEach((el) =>
-        mark(targets, el.closest('[data-testid="cellInnerDiv"]') ?? el),
-      );
-    }
+    suggestionTargets(document, targets, page);
   }
 
   const actions: Array<[keyof Settings, string]> = [
