@@ -2,6 +2,8 @@
 
 A little less noise on X. CleanX is a Chrome extension with optional timeline, navigation, interface, and profile controls, a dark settings panel, and locally bundled Open Sans.
 
+[Install CleanX from the Chrome Web Store](https://chromewebstore.google.com/detail/cleanx/mllbjmjfffdibcobaeegjickngeidhgj)
+
 Special thanks to [Minimal Theme for Twitter / X](https://github.com/typefully/minimal-twitter), originally created by Thomas Wang and developed by the Typefully team. Their open-source work helped inform CleanX's layout and compatibility handling.
 
 ## Load it in Chrome
