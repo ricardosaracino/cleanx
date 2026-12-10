@@ -27,14 +27,50 @@ const landmarks = [
 const isolated =
   'article, aside, dialog, [role="dialog"], [role="menu"], [role="tooltip"], [data-testid="HoverCard"], [data-slot*="hover-card"]';
 const loading = '[role="progressbar"], [role="status"]';
-const componentLoading = `${isolated}, ${selectors.sidebar}, button, [role="button"], a, video, [data-testid="videoPlayer"], [data-testid="tweetPhoto"], [data-testid="card.wrapper"]`;
+const composerEditor =
+  '[data-testid^="tweetTextarea_"], textarea, [contenteditable="true"]';
+const componentLoading = [
+  isolated,
+  selectors.sidebar,
+  'button, [role="button"], a, video',
+  '[data-testid="videoPlayer"], [data-testid="tweetPhoto"], [data-testid="card.wrapper"]',
+  `form:has(${composerEditor}), [role="toolbar"], [data-testid="toolBar"]`,
+].join(',');
+
+// Classic X places the counter beside the toolbar in a composer without a
+// form. Find the first wrapper shared by this Reply button and its editor.
+function classicReplyComposer(button: Element, root: Element): Element | null {
+  for (
+    let scope = button.parentElement;
+    scope && scope !== root && !scope.matches('[role="feed"]');
+    scope = scope.parentElement
+  ) {
+    if (scope.querySelector(composerEditor)) {
+      return scope;
+    }
+    if (scope.matches('[data-testid="cellInnerDiv"], li[data-index]')) {
+      break;
+    }
+  }
+  return null;
+}
 
 // Return the containers outside the outermost indicator, never the glyph or
 // its fixed-size status box. Also used before a classic primaryColumn mounts.
 export function pageLoadingContainers(root: Element): Element[] {
+  const indicators = queryAll(root, loading).filter(
+    (indicator) => !indicator.closest(componentLoading),
+  );
+  if (!indicators.length) {
+    return [];
+  }
+  const classicComposers = queryAll(
+    root,
+    '[data-testid="tweetButtonInline"]',
+  ).map((button) => classicReplyComposer(button, root));
   const containers = new Set<Element>();
-  for (const indicator of queryAll(root, loading)) {
-    if (indicator.closest(componentLoading)) {
+  for (const indicator of indicators) {
+    if (classicComposers.some((composer) => composer?.contains(indicator))) {
       continue;
     }
     let outer = indicator;
