@@ -92,4 +92,8 @@ Version 0.1.5 preserves native sticky profile headers and hides profile Search i
 
 CleanX stores preferences locally and does not collect or transmit browsing, profile, or post content. It has no analytics, backend, remote code, or runtime font requests. Read the [privacy policy](docs/privacy-policy.md).
 
+## License
+
+CleanX is licensed under the [MIT License](LICENSE).
+
 Open Sans is distributed under its SIL Open Font License. [Minimal Twitter](https://github.com/typefully/minimal-twitter) informed compatibility selectors and the virtualized-ad technique; its MIT notice is included in `assets/licenses` and the built extension. CleanX is independently implemented and is not affiliated with X or Minimal Twitter.
