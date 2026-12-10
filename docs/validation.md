@@ -1,8 +1,27 @@
 # Validation record
 
-Version: **0.1.5** · Checked December 9, 2026 · Windows · Node.js 24.13.0.
+**0.1.5** · December 10, 2026 · Windows · Node.js 24.13.0.
 
-## Current build: profile follow suggestions
+## Compatibility audit against Minimal Twitter 6.6.0
+
+Classic and modern Chromium fixtures exercise the following regressions.
+
+- A newly inserted virtualized ad measures 1px before the mutation observer runs. Post text and quoted content with the same link/menu arrangement keep their native height. A recycled row's menu responds to clicks.
+- Hiding Lists or Profile preserves post and account menu actions. The tests cover inline and portaled More menus, changes in menu ownership, the modern rail's sibling logo, and restoration on pause.
+- Recommendation cards keep unrelated Edit profile and Help buttons usable. Coverage includes split list items, topic carousels identified by accessible name or local URL, and dedicated recommendation sections on Notifications and Bookmarks.
+- A localized trends card hides or floats according to the Home settings. A neighboring news card and a foreign trend link stay visible with Hide trends alone.
+- Engagement counts, unread badges, and promoted rows update when X changes only their native attributes. Removing the attributes restores the original presentation.
+
+All 121 Chromium tests passed, including 12 new regression cases and four runs with the unpacked reference extension across both layouts and extension load orders. Formatting, ESLint, strict TypeScript, all nine unit tests, and the production build passed. The reported signed-in profile card still lacks a DOM capture.
+
+```powershell
+npm.cmd run check
+npm.cmd run build
+$env:CLEANX_REFERENCE_PATH = '.cache/minimal-twitter'
+npx.cmd playwright test --reporter=line --output=.cache/compat-audit-full
+```
+
+## December 9 profile follow suggestions
 
 The existing Follow suggestions switch now recognizes nested native/ARIA headings, `div` cards with account evidence, the “Follower suggestions” label, adjacent suggestion rows with their connect-people footer, and accessible-list account carousels. The comparison used Minimal Twitter 6.6.0 at `f6c4c8282d722a6d4f2f92d41d3b80157563177a`; its carousel selector covered a structure missed by the old matcher. Plain cards disappear completely, and dedicated virtualized rows retain a 1px height with no vertical padding or margins. Settings, version, permissions, and storage schema remain unchanged.
 

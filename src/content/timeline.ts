@@ -6,6 +6,8 @@ import { hideNumericText } from './profile.ts';
 import {
   allowsMinimalLayout,
   isHome,
+  localLinkPath,
+  localLinkUrl,
   primaryColumn,
   queryAll,
   selectors,
@@ -13,12 +15,25 @@ import {
 import { suggestionTargets } from './suggestions.ts';
 
 function isTrends(section: Element): boolean {
-  return (
-    !!section.querySelector(
-      '[data-testid="trend"], a[href^="/explore/tabs/trending"], a[href^="/i/trending/"]',
-    ) ||
+  if (section.querySelector('section')) {
+    return false;
+  }
+  if (
+    section.matches(selectors.trends) ||
     /^(Trends for you|What’s happening|What's happening|Trending)$/i.test(
       section.querySelector('h2')?.textContent?.trim() ?? '',
+    )
+  ) {
+    return true;
+  }
+  const links = queryAll(section, 'a[href]').map(localLinkUrl);
+  return (
+    /^\/explore\/?$/.test(links.at(-1)?.pathname ?? '') &&
+    links.some(
+      (url) =>
+        url &&
+        /^\/search\/?$/.test(url.pathname) &&
+        url.searchParams.get('src') === 'trend_click',
     )
   );
 }
@@ -27,19 +42,11 @@ const nonStatistics =
   '[data-testid="tweetText"], .whitespace-pre-wrap, [data-testid="UserDescription"], [data-profile-bio], [data-testid="UserProfileHeader_Items"], p, blockquote, nav, [role="dialog"], [role="menu"], form, [contenteditable="true"]';
 
 function statisticKind(link: Element): string | null {
-  try {
-    const url = new URL(link.getAttribute('href') ?? '', location.origin);
-    if (url.origin !== location.origin) {
-      return null;
-    }
-    return (
-      /^\/[\w]{1,15}\/status\/\d+\/(likes|retweets(?:\/with_comments)?|quotes|analytics)\/?$/.exec(
-        url.pathname,
-      )?.[1] ?? null
-    );
-  } catch {
-    return null;
-  }
+  return (
+    /^\/[\w]{1,15}\/status\/\d+\/(likes|retweets(?:\/with_comments)?|quotes|analytics)\/?$/.exec(
+      localLinkPath(link),
+    )?.[1] ?? null
+  );
 }
 
 function statisticTargets(
@@ -235,15 +242,9 @@ export function timelineTargets(
       const cell = el.closest('li[data-index], [data-testid="cellInnerDiv"]');
       mark(targets, cell ?? el, cell ? 'collapsed-ad' : 'hidden');
     });
-    // Redesigned ad headers pair the advertiser link with its ad menu inside a virtualized row.
-    queryAll(
-      document,
-      'main li[data-index] article div > a:not([href*="/status/"]) + button[data-slot="xds-menu-trigger"]',
-    ).forEach((menu) => {
-      if (!menu.closest('[data-testid="tweetText"], .whitespace-pre-wrap')) {
-        mark(targets, menu.closest('li[data-index]'), 'collapsed-ad');
-      }
-    });
+    queryAll(document, selectors.promotedRow).forEach((row) =>
+      mark(targets, row, 'collapsed-ad'),
+    );
   }
   if (settings.hideSuggestions) {
     suggestionTargets(document, targets, page);

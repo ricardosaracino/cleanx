@@ -4,7 +4,6 @@ import { isProfilePath, primaryColumn, queryAll } from './selectors.ts';
 
 type Menu = {
   trigger: HTMLElement;
-  before: Set<Element>;
   popup: HTMLElement | null;
 };
 
@@ -165,10 +164,7 @@ export class ProfileDefaultController {
       if (labelled?.length) {
         return !!menu.trigger.id && labelled.includes(menu.trigger.id);
       }
-      return (
-        menu.trigger.getAttribute('aria-expanded') === 'true' &&
-        !menu.before.has(popup)
-      );
+      return menu.trigger.getAttribute('aria-expanded') === 'true';
     });
     menu.popup = candidates.length === 1 ? candidates[0]! : null;
     return menu.popup;
@@ -299,7 +295,7 @@ export class ProfileDefaultController {
         this.clear(false);
         return;
       }
-      menu = { trigger, before: new Set(menus(document)), popup: null };
+      menu = { trigger, popup: null };
       attempt.menu = menu;
     }
     const popup = this.popup(menu);

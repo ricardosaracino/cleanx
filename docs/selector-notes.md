@@ -19,6 +19,21 @@ Never match arbitrary document text to hide profile fields or navigation. Use th
 
 ## December 2026 comparison and cleanup
 
+### December 10 audit of shared controls
+
+The audit used the unpacked Minimal Twitter 6.6.0 extension and CleanX at `817b48e`. Its redesigned rail and floating trends rules provided comparison cases. [Minimal Twitter navigation](https://github.com/typefully/minimal-twitter/blob/f6c4c8282d722a6d4f2f92d41d3b80157563177a/css/main.css#L374-L408) · [Minimal Twitter Home trends](https://github.com/typefully/minimal-twitter/blob/f6c4c8282d722a6d4f2f92d41d3b80157563177a/css/main.css#L319-L350)
+
+- The ad stylesheet and DOM updates share a virtual-row selector. An advertiser link next to its menu qualifies outside post text, quotes, cards, and menus. A native post timestamp preserves the row's size.
+- Navigation item settings apply inside the rail and its More menu. Inline placement, ARIA ownership, or a single expanded More opener identifies the menu. Hide logo also recognizes a home link directly beside the modern rail.
+- Hide trends and Keep trends on Home share a sidebar card matcher. A local trend-search link paired with a final Explore link identifies a localized card. A neighboring news section can link to Explore independently.
+- The observer tracks changes to `data-engagement-action`, `data-unread-count`, and `data-promoted` on existing nodes. See the follow-suggestion rules below for mixed cards and reused recommendation rows.
+
+All 20 production TypeScript modules are reachable from the two bundle entry points. Cleanup removed the unused `data-status` observation, a redundant post selector, unreachable welcome-icon styling, an always-empty profile-menu snapshot, an unused callback default, and a duplicate test preference writer.
+
+CleanX keeps changes opt-in, centers Search with its sidebar hidden in Minimal layout, and offers bundled Open Sans. Custom CSS, Zen Writer Mode, and Typefully integrations are outside its feature set.
+
+### Earlier 0.1.5 comparison
+
 The follow-up audit compared the existing controls with Minimal Twitter 6.6.0 at commit `f6c4c8282d722a6d4f2f92d41d3b80157563177a`, still the upstream head at the time of review. Its [selectors](https://github.com/typefully/minimal-twitter/blob/f6c4c8282d722a6d4f2f92d41d3b80157563177a/content-scripts/src/selectors.js), [count options](https://github.com/typefully/minimal-twitter/blob/f6c4c8282d722a6d4f2f92d41d3b80157563177a/content-scripts/src/modules/options/hideVanityCounts.js), and [modern compatibility CSS](https://github.com/typefully/minimal-twitter/blob/f6c4c8282d722a6d4f2f92d41d3b80157563177a/css/main.css) exposed six missing variants. They are now handled by existing CleanX settings:
 
 - Modern view-count actions can be `generic` engagement children with a View count label or bar-chart icon, including SVG `use` references. Both cached public profile documents contain this form. Require that evidence instead of hiding every generic action. An analytics link's enclosing flex item is hidden only if it contains no other action.
@@ -36,9 +51,9 @@ The audit found all 18 source modules, dependencies, and packaged assets in use.
 
 The December 9, 2026 comparison checked Minimal Twitter 6.6.0 at `f6c4c8282d722a6d4f2f92d41d3b80157563177a`, still its upstream head. Its [Topics to follow implementation](https://github.com/typefully/minimal-twitter/blob/f6c4c8282d722a6d4f2f92d41d3b80157563177a/content-scripts/src/modules/options/timeline.js#L109-L131) includes an accessible-list carousel selector that CleanX previously omitted, with a Lists-timeline exception. Browser probes also confirmed that CleanX's old shallow `h2` matcher missed nested headings, ARIA headings, `div` cards, the “Follower suggestions” label, and recommendations split across timeline cells. These are controlled reproductions of matching gaps; the user's intermittent signed-in card was not captured.
 
-`suggestions.ts` retains explicit recommendation IDs and scopes heading/row heuristics to Home, profile content routes, and recognized sidebars. Exact normalized headings identify bounded cards; generic `div` cards additionally require classic `UserCell` markup or a modern avatar, same-origin profile link, and Follow action. A heading-only timeline cell anchors consecutive account rows and an optional same-origin `/i/connect_people` footer, stopping at unrelated content. Native and ARIA headings work through deeper wrappers, but enclosing feeds, posts, profile details, and unrelated headings prevent climbing further. Follower directories and people-search results do not use these primary-column heuristics.
+Home, profile content tabs, and recognized sidebars support nested headings and split rows. An exact suggestion heading anchors classic `UserCell` entries or a modern avatar, same-origin profile link, and Follow action. A final `/i/connect_people` link belongs to the group. In a mixed card, CleanX hides the confirmed parts and preserves adjacent actions such as Edit profile. Dedicated sections and asides with a shallow `h2` also qualify on Notifications, Bookmarks, and History. Follower directories and people search retain their native result rows.
 
-The carousel fallback adds account evidence to the reference pattern and retains the Lists-timeline exception. Posts, hover cards, popovers, forms, editing surfaces, menus, dialogs, and unrelated media carousels remain native. Plain cards use reversible hide markers; dedicated virtualized rows use `data-cleanx-collapsed-suggestion` and a 1px measured height without padding or vertical margins. Mixed rows retain unrelated content. No React nodes or native styles are removed. The existing reconciliation lifecycle observes `data-index` as well as heading, link, role, and test-ID changes, so recycled rows lose stale markers. Background routing during modals, switch-off, pause, and reset use the existing shared lifecycle.
+An accessible-list carousel qualifies through account evidence, a topic label, or a same-origin topic link. Lists timelines and unrelated media carousels stay visible. Ordinary recommendation cards and semantic list items use reversible hide markers. Dedicated virtualized rows, including rows with `role="listitem"`, retain a 1px measured height. Changing a row's contents or destination restores its native presentation when it is reused.
 
 ### Existing layout and feature adapters
 

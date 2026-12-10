@@ -73,6 +73,151 @@ const hiddenCards = [
 ];
 
 for (const variant of ['classic', 'modern']) {
+  test(`${variant}: mixed recommendation cards preserve neighboring actions and listitem rows restore`, async () => {
+    const app = await launchCleanX();
+    try {
+      const html = await fixture(variant);
+      await app.context.route('https://x.com/**', (route) =>
+        route.fulfill({ contentType: 'text/html', body: html }),
+      );
+      const page = await app.context.newPage();
+      await page.goto('https://x.com/alice');
+      await page.locator('#late-root').evaluate(
+        (root, cases) => {
+          root.innerHTML = cases;
+          root
+            .querySelector('#edit-profile')!
+            .addEventListener('click', (event) => {
+              (event.currentTarget as HTMLElement).textContent = 'Editing';
+            });
+          for (const row of document.querySelectorAll('#split-rows > *')) {
+            row.setAttribute('role', 'listitem');
+          }
+        },
+        `<div id="mixed-actions"><h2>Follower suggestions</h2>${account(variant, 'mixed-entry')}<a href="/i/connect_people">Show more</a><p id="profile-note">Profile controls</p><button id="edit-profile">Edit profile</button></div>
+        <section data-testid="UserRecommendations" id="explicit-mixed"><h2>Who to follow</h2><a href="/bob"><span class="x-avatar">B</span>Bob</a><button>Follow</button><button id="explicit-edit">Edit profile</button></section>
+        <div role="list" id="semantic-list"><div role="listitem"><h2>Who to follow</h2></div><div role="listitem">${account(variant, 'semantic-user')}<button id="unrelated-row-action">Edit profile</button></div><div role="listitem"><a href="/i/connect_people">See all</a><button id="unrelated-footer">Help</button></div></div>`,
+      );
+      const original = await page.locator('#late-root').innerHTML();
+      await setPreferences(app.settings, { hideSuggestions: true });
+      for (const id of [
+        'split-heading',
+        'split-a',
+        'split-b',
+        'split-footer',
+      ]) {
+        await expect(page.locator(`#${id}`)).toHaveCSS('height', '1px');
+      }
+      for (const selector of [
+        '#mixed-actions h2',
+        '#mixed-entry',
+        '#mixed-actions > a',
+        '#explicit-mixed h2',
+        '#explicit-mixed > a',
+        '#explicit-mixed button:first-of-type',
+        '#semantic-list h2',
+        '#semantic-user',
+        '#semantic-list a[href="/i/connect_people"]',
+      ]) {
+        await expect(page.locator(selector)).toBeHidden();
+      }
+      for (const id of [
+        'edit-profile',
+        'profile-note',
+        'explicit-edit',
+        'unrelated-row-action',
+        'unrelated-footer',
+      ]) {
+        await expect(page.locator(`#${id}`)).toBeVisible();
+      }
+      await setPreferences(app.settings, { hideSuggestions: false });
+      await expect(page.locator('#late-root')).toHaveJSProperty(
+        'innerHTML',
+        original,
+      );
+      await setPreferences(app.settings, { hideSuggestions: true });
+      await expect(page.locator('#mixed-entry')).toBeHidden();
+      await page.locator('#edit-profile').click();
+      await expect(page.locator('#edit-profile')).toHaveText('Editing');
+      await setPreferences(app.settings, { enabled: false });
+      await expect(page.locator('#mixed-entry-follow')).toBeVisible();
+      await expect(page.locator('#semantic-user')).toBeVisible();
+    } finally {
+      await app.close();
+    }
+  });
+
+  test(`${variant}: topic carousels and dedicated notification and bookmark recommendations respect route boundaries`, async () => {
+    const app = await launchCleanX();
+    try {
+      const html = await fixture(variant);
+      await app.context.route('https://x.com/**', (route) =>
+        route.fulfill({ contentType: 'text/html', body: html }),
+      );
+      const page = await app.context.newPage();
+      await page.goto('https://x.com/home');
+      await page.locator('#late-root').evaluate(
+        (root, entry) => {
+          root.innerHTML = `<section id="shallow-card"><div><h2>Who to follow</h2></div>${entry}</section>
+          <section aria-labelledby="accessible-list-name"><span id="accessible-list-name" hidden>Recommendations</span><div id="topic-by-name" aria-label="Topics to follow Carousel"><button>Science</button></div></section>
+          <section aria-labelledby="accessible-list-local"><span id="accessible-list-local" hidden>Recomendaciones</span><div id="topic-by-link" aria-label="Recomendaciones Carousel"><a href="https://x.com/i/topics/42/?lang=es">Ciencia</a></div></section>
+          <section aria-labelledby="accessible-list-referenced"><span id="accessible-list-referenced" hidden>Topics to follow</span><div id="topic-by-reference" aria-roledescription="carousel" aria-labelledby="accessible-list-referenced"><button>Science</button></div><div aria-labelledby="preferences-label"><span id="preferences-label">Preferences</span><button id="carousel-neighbor">Edit profile</button></div></section>
+          <section aria-labelledby="accessible-list-other"><span id="accessible-list-other" hidden>Photos</span><div id="external-carousel" aria-label="Photos Carousel"><a href="https://example.org/i/topics/42">Photo</a></div></section>
+          <div aria-label="Lists timeline"><section aria-labelledby="accessible-list-l"><span id="accessible-list-l" hidden>Topics to follow</span><div aria-label="Topics to follow Carousel" id="lists-topics"><a href="/i/topics/42">Science</a></div></section></div>`;
+        },
+        account(variant, 'shallow-user'),
+      );
+      await setPreferences(app.settings, { hideSuggestions: true });
+      for (const id of [
+        'topic-by-name',
+        'topic-by-link',
+        'topic-by-reference',
+        'shallow-card',
+      ]) {
+        await expect(page.locator(`#${id}`)).toBeHidden();
+      }
+      for (const id of [
+        'external-carousel',
+        'lists-topics',
+        'carousel-neighbor',
+      ]) {
+        await expect(page.locator(`#${id}`)).toBeVisible();
+      }
+      for (const path of [
+        '/notifications',
+        '/notifications/mentions',
+        '/i/bookmarks',
+        '/i/history',
+      ]) {
+        await navigate(page, path);
+        await expect(page.locator('#shallow-card')).toBeHidden();
+        for (const id of ['topic-by-link', 'aria-card', 'split-a']) {
+          await expect(page.locator(`#${id}`)).toBeVisible();
+        }
+      }
+      for (const path of [
+        '/alice/followers',
+        '/search?q=science&f=user',
+        '/i/lists/123',
+      ]) {
+        await navigate(page, path);
+        await expect(page.locator('#shallow-card')).toBeVisible();
+        await expect(page.locator('#topic-by-name')).toBeVisible();
+      }
+      await navigate(page, '/alice');
+      await expect(page.locator('#topic-by-link')).toBeHidden();
+      await page
+        .locator('#topic-by-link a')
+        .evaluate((link) => link.setAttribute('href', '/help'));
+      await expect(page.locator('#topic-by-link')).toBeVisible();
+      await setPreferences(app.settings, { hideSuggestions: false });
+      await expect(page.locator('#topic-by-name')).toBeVisible();
+      await expect(page.locator('#shallow-user-follow')).toBeVisible();
+    } finally {
+      await app.close();
+    }
+  });
+
   test(`${variant}: profile suggestion cards and rows hide completely and restore native controls`, async () => {
     const app = await launchCleanX();
     try {
@@ -305,7 +450,7 @@ for (const variant of ['classic', 'modern']) {
         .join('');
       const otherCases = `
         <div id="plain-text"><p>Follower suggestions</p>${account(variant, 'plain-user')}</div>
-        <div id="mixed-content"><h2>Who to follow</h2>${account(variant, 'mixed-user')}<h2>Other content</h2><p>Keep this content</p></div>
+        <div id="mixed-content"><h2>Who to follow</h2>${account(variant, 'mixed-user')}<a id="mixed-footer" href="/i/connect_people">See all</a><h2>Other content</h2><p>Keep this content</p>${account(variant, 'other-account')}</div>
         <div id="mixed-post"><h2>Who to follow</h2>${account(variant, 'mixed-post-user')}<article>Keep this post</article></div>
         <section aria-labelledby="accessible-list-media"><h2 id="accessible-list-media">Photos</h2><div id="media-carousel" aria-label="Media Carousel"><button>Next photo</button></div></section>
         <div aria-label="Lists timeline"><section aria-labelledby="accessible-list-lists"><h2 id="accessible-list-lists">Who to follow</h2><div id="list-carousel" aria-label="Accounts Carousel">${account(variant, 'list-user')}</div></section></div>
@@ -325,6 +470,7 @@ for (const variant of ['classic', 'modern']) {
         'plain-text',
         'mixed-content',
         'mixed-post',
+        'other-account',
         'media-carousel',
         'list-carousel',
         'foreign-card',
@@ -337,6 +483,9 @@ for (const variant of ['classic', 'modern']) {
         await expect(page.locator(`#${id}`)).not.toHaveAttribute(
           'data-cleanx-hidden',
         );
+      }
+      for (const id of ['mixed-user', 'mixed-footer', 'mixed-post-user']) {
+        await expect(page.locator(`#${id}`)).toBeHidden();
       }
     } finally {
       await app.close();

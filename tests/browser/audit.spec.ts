@@ -37,6 +37,258 @@ async function replaceNative(page: Page, selector: string): Promise<void> {
 }
 
 for (const variant of ['classic', 'modern']) {
+  test(`${variant}: ad headers collapse on first layout and ordinary post menus keep their size`, async () => {
+    await withFixture(variant, '/home', async (page, settings) => {
+      await setPreferences(settings, { hidePromoted: true });
+      await expect(page.locator('#ad')).toBeHidden();
+      const heights = await page
+        .locator('#timeline-cap')
+        .evaluate((timeline) => {
+          const menu =
+            '<div><a href="/bob">Bob</a><button data-slot="xds-menu-trigger">More</button></div>';
+          timeline.insertAdjacentHTML(
+            'beforeend',
+            `<ol id="measured">
+          <li data-index="1" style="border-block:3px solid;padding-block:8px"><article>${menu}<p>Promoted</p></article></li>
+          <li data-index="2"><article><div data-testid="tweetText">${menu}</div></article></li>
+          <li data-index="3"><article><a href="/alice/status/12"><time>Dec 9</time></a>${menu}</article></li>
+          <li data-index="4"><article><blockquote>${menu}</blockquote></article></li>
+        </ol>`,
+          );
+          return [...timeline.querySelectorAll('#measured li')].map(
+            (row) => row.getBoundingClientRect().height,
+          );
+        });
+      expect(heights[0]).toBe(1);
+      for (const height of heights.slice(1)) {
+        expect(height).toBeGreaterThan(1);
+      }
+      const rows = page.locator('#measured li');
+      await expect(rows.first()).toHaveAttribute('data-cleanx-collapsed-ad');
+      await expect(
+        page.locator('#measured [data-cleanx-collapsed-ad]'),
+      ).toHaveCount(1);
+      await rows.first().evaluate((row) => {
+        const body = document.createElement('div');
+        body.setAttribute('data-testid', 'tweetText');
+        body.append(row.querySelector('article > div')!);
+        row.querySelector('article')!.replaceChildren(body);
+        body.querySelector('button')!.onclick = (event) => {
+          (event.currentTarget as HTMLElement).textContent = 'Opened';
+        };
+      });
+      await expect(rows.first()).toBeVisible();
+      const nativeMenu = rows.first().getByRole('button', { name: 'More' });
+      await nativeMenu.click();
+      await expect(rows.first().getByText('Opened')).toBeVisible();
+      await rows
+        .first()
+        .locator('[data-testid="tweetText"]')
+        .evaluate((body) => body.removeAttribute('data-testid'));
+      await expect(rows.first()).toHaveCSS('height', '1px');
+      await setPreferences(settings, { hidePromoted: false });
+      await expect(rows.first()).toBeVisible();
+    });
+  });
+
+  test(`${variant}: rail and More menu settings preserve post and account menu actions`, async () => {
+    await withFixture(variant, '/home', async (page, settings) => {
+      await page.evaluate(() => {
+        const nav = document.querySelector('nav')!;
+        nav.insertAdjacentHTML(
+          'beforeend',
+          '<a id="nav-lists" href="/i/lists">Lists</a><button id="rail-more" aria-haspopup="menu" aria-controls="missing more-portal">More</button>',
+        );
+        document
+          .querySelector('[data-rail-overflow]')
+          ?.insertAdjacentHTML(
+            'beforebegin',
+            '<a id="direct-logo" href="/home" aria-label="X"><svg data-icon="icon-logo-x"></svg></a><a id="other-logo" href="/help"><svg data-icon="icon-logo-x"></svg>Help</a>',
+          );
+        document
+          .querySelector('#post')!
+          .insertAdjacentHTML(
+            'beforeend',
+            '<div role="menu"><a id="post-list" role="menuitem" href="/i/lists/1">View list</a><button id="post-person" role="menuitem"><svg data-icon="icon-person"></svg>About this account</button></div>',
+          );
+        document
+          .querySelector('#account')!
+          .setAttribute('aria-owns', 'account-portal');
+        document.body.insertAdjacentHTML(
+          'beforeend',
+          `<div id="more-portal"><div role="menu"><div role="menuitem" id="more-list"><a href="/i/lists">Lists</a></div><button id="more-settings" role="menuitem">Settings</button></div></div>
+          <div role="menu" id="account-portal"><a role="menuitem" id="account-list" href="/i/lists/3">View list</a></div>`,
+        );
+        document
+          .querySelector('#post-list')!
+          .addEventListener('click', (event) => {
+            event.preventDefault();
+            (event.currentTarget as HTMLElement).textContent = 'Opened list';
+          });
+      });
+      await setPreferences(settings, {
+        'hideNav.lists': true,
+        'hideNav.profile': true,
+        hideLogo: true,
+      });
+      if (variant === 'modern') {
+        await expect(page.locator('#direct-logo')).toBeHidden();
+        await expect(page.locator('#other-logo')).toBeVisible();
+      }
+      for (const id of ['nav-lists', 'more-list']) {
+        await expect(page.locator(`#${id}`)).toBeHidden();
+      }
+      for (const id of [
+        'post-list',
+        'post-person',
+        'account-list',
+        'rail-more',
+        'more-settings',
+      ]) {
+        await expect(page.locator(`#${id}`)).toBeVisible();
+      }
+      await page.locator('#post-list').click();
+      await expect(page.locator('#post-list')).toHaveText('Opened list');
+      // A portal host can also contain the separate account menu.
+      await page.evaluate(() =>
+        document
+          .querySelector('#more-portal')!
+          .append(document.querySelector('#account-portal')!),
+      );
+      await expect(page.locator('#more-list')).toBeVisible();
+      await expect(page.locator('#account-list')).toBeVisible();
+      await page.evaluate(() =>
+        document.body.append(document.querySelector('#account-portal')!),
+      );
+      await expect(page.locator('#more-list')).toBeHidden();
+      await page
+        .locator('#rail-more')
+        .evaluate((trigger) => trigger.removeAttribute('aria-controls'));
+      await expect(page.locator('#more-list')).toBeVisible();
+      await page
+        .locator('#more-portal > div')
+        .evaluate((menu) => menu.setAttribute('aria-labelledby', 'rail-more'));
+      await expect(page.locator('#more-list')).toBeHidden();
+      await page.evaluate(() => {
+        const menu = document.querySelector('#more-portal > div')!;
+        menu.removeAttribute('aria-labelledby');
+        document.querySelector('#rail-more')!.after(menu);
+      });
+      await expect(page.locator('#more-list')).toBeHidden();
+      await setPreferences(settings, { enabled: false });
+      for (const id of ['nav-lists', 'more-list', 'account-list']) {
+        await expect(page.locator(`#${id}`)).toBeVisible();
+      }
+      if (variant === 'modern') {
+        await expect(page.locator('#direct-logo')).toBeVisible();
+      }
+    });
+  });
+
+  test(`${variant}: localized trend links identify the same card for both Home settings`, async () => {
+    await withFixture(variant, '/home', async (page, settings) => {
+      await page.setViewportSize({ width: 1920, height: 916 });
+      await page.locator('#trends').evaluate((original) => {
+        original.outerHTML = `<section id="sidebar-modules">
+          <section id="local-trends"><h2>Tendencias</h2><a href="https://x.com/search?q=books&amp;src=trend_click">Books</a><a href="/explore/?lang=es">Mostrar más</a></section>
+          <section id="news"><h2>Noticias</h2><a href="/explore/tabs/news">News</a><a href="/explore">Mostrar más</a></section>
+          <section id="foreign-trends"><a href="https://example.org/search?q=books&amp;src=trend_click">Books</a><a href="/explore">Mostrar más</a></section></section>`;
+      });
+      const trends = page.locator('#local-trends');
+      await setPreferences(settings, { hideTrends: true });
+      await expect(trends).toBeHidden();
+      await expect(page.locator('#news')).toBeVisible();
+      await expect(page.locator('#foreign-trends')).toBeVisible();
+      await setPreferences(settings, {
+        minimalLayout: true,
+        trendsOnHome: true,
+        hideTrends: false,
+      });
+      await expect(trends).toBeVisible();
+      await expect(trends).toHaveCSS('position', 'fixed');
+      await expect(page.locator('#news')).toBeHidden();
+      await expect(page.locator('#sidebar-modules')).not.toHaveAttribute(
+        'data-cleanx-float-trends',
+      );
+      await trends
+        .locator('a')
+        .last()
+        .evaluate((link) => link.setAttribute('href', '/help'));
+      await expect(trends).toBeHidden();
+      await trends
+        .locator('a')
+        .last()
+        .evaluate((link) => link.setAttribute('href', '/explore'));
+      await expect(trends).toBeVisible();
+      await setPreferences(settings, { trendsOnHome: false });
+      await expect(trends).toBeHidden();
+      await setPreferences(settings, { enabled: false });
+      await expect(trends).toBeVisible();
+      await expect(page.locator('#news')).toBeVisible();
+    });
+  });
+
+  test(`${variant}: attribute-only engagement, unread, and promoted updates reconcile in both directions`, async () => {
+    await withFixture(variant, '/home', async (page, settings) => {
+      await page.evaluate(() => {
+        document
+          .querySelector('nav a')!
+          .insertAdjacentHTML(
+            'beforeend',
+            '<span id="changing-badge">3</span>',
+          );
+        document
+          .querySelector('#timeline-cap')!
+          .insertAdjacentHTML(
+            'beforeend',
+            '<ol><li data-index="11" id="changing-row"><article>A post<button id="changing-action" aria-label="Like"><span id="changing-count">16</span></button></article></li></ol>',
+          );
+      });
+      await setPreferences(settings, {
+        hideLikeCount: true,
+        hideUnreadBadge: true,
+        hidePromoted: true,
+      });
+      await expect(page.locator('#ad')).toBeHidden();
+      const action = page.locator('#changing-action');
+      const count = page.locator('#changing-count');
+      await expect(count).toBeVisible();
+      await action.evaluate((el) =>
+        el.setAttribute('data-engagement-action', 'like'),
+      );
+      await expect(count).toBeHidden();
+      await expect(action).toBeVisible();
+      await action.evaluate((el) =>
+        el.setAttribute('data-engagement-action', 'reply'),
+      );
+      await expect(count).toBeVisible();
+      await action.evaluate((el) =>
+        el.setAttribute('data-engagement-action', 'like'),
+      );
+      await expect(count).toBeHidden();
+      await action.evaluate((el) =>
+        el.removeAttribute('data-engagement-action'),
+      );
+      await expect(count).toBeVisible();
+      const badge = page.locator('#changing-badge');
+      await badge.evaluate((el) => el.setAttribute('data-unread-count', '3'));
+      await expect(badge).toBeHidden();
+      await badge.evaluate((el) => el.removeAttribute('data-unread-count'));
+      await expect(badge).toBeVisible();
+      const row = page.locator('#changing-row');
+      await row.evaluate((el) => el.setAttribute('data-promoted', 'true'));
+      await expect(row).toHaveCSS('height', '1px');
+      await row.evaluate((el) => el.setAttribute('data-promoted', 'false'));
+      await expect(row).toBeVisible();
+      await row.evaluate((el) => el.setAttribute('data-promoted', 'true'));
+      await expect(row).toBeHidden();
+      await row.evaluate((el) => el.removeAttribute('data-promoted'));
+      await expect(row).toBeVisible();
+    });
+  });
+}
+
+for (const variant of ['classic', 'modern']) {
   test(`${variant}: bookmark counts hide independently while native bookmark actions keep working`, async () => {
     await withFixture(variant, '/alice/status/123', async (page, settings) => {
       await page.evaluate((layout) => {

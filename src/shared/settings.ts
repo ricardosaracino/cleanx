@@ -224,7 +224,7 @@ export async function resetSettings(): Promise<void> {
 
 export function watchSettings(
   callback: (settings: Settings) => void,
-  onError: (error: unknown) => void = () => {},
+  onError: (error: unknown) => void,
 ): () => void {
   let revision = 0;
   const listener = (

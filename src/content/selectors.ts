@@ -17,14 +17,15 @@ export const selectors = {
   primary:
     '[data-testid="primaryColumn"], html[data-app-version] main, main[class*="--x-main-column-width"]',
   navigation: 'header[role="banner"] nav, [data-rail-overflow] nav',
-  navigationItems:
-    'header[role="banner"] nav a, header[role="banner"] nav button, [data-rail-overflow] nav a, [data-rail-overflow] nav button, [role="menu"] [role="menuitem"], [role="menu"] a, [role="menu"] button',
   sidebar:
     '[data-testid="sidebarColumn"], html[data-app-version] main ~ aside, main[class*="--x-main-column-width"] ~ aside, div[class*="--x-main-column-width:"] div[class*="sm:grid-cols-"] > div > aside, [data-cleanx-shell] > aside',
   sidebarSearch: 'form[role="search"], form:has(input[role="combobox"])',
   trends:
-    'section:has([data-testid="trend"], a[href^="/explore/tabs/trending"], a[href^="/i/trending/"])',
-  posts: 'article[data-testid="tweet"], article, [data-testid="tweet"]',
+    'section:not(:has(section)):has([data-testid="trend"], a[href^="/explore/tabs/trending"], a[href^="/i/trending/"])',
+  posts: 'article, [data-testid="tweet"]',
+  // Redesigned ad headers pair a link with a menu and omit the post timestamp.
+  promotedRow:
+    'main li[data-index]:not(:has(article a[href*="/status/"] time)):has(article div > a[href]:not([href*="/status/"]) + button[data-slot="xds-menu-trigger"]:not(:where([data-testid="tweetText"] *, .whitespace-pre-wrap *, p *, blockquote *, article article *, [data-testid="quoteTweet"] *, [data-testid="card.wrapper"] *, [role="menu"] *, [role="dialog"] *, dialog *)))',
   hoverCards:
     '[data-testid="HoverCard"], [data-slot="xds-hover-card-content"], [data-slot="xds-hover-card-popup"], [data-slot="xds-hover-card-surface"], [data-slot="hover-card-content"]',
   modernProfile: '[class*="--profile-avatar-size:"]',
@@ -151,16 +152,8 @@ export function matchNavigation(
 }
 
 export function navigationId(element: Element): NavigationId | null {
-  const href = element.getAttribute('href');
-  let url: URL | null = null;
-  try {
-    if (href) {
-      url = new URL(href, location.origin);
-    }
-  } catch {
-    return null;
-  }
-  if (url && url.origin !== location.origin) {
+  const url = localLinkUrl(element);
+  if (!url && element.getAttribute('href')) {
     return null;
   }
   return matchNavigation(
@@ -176,17 +169,21 @@ export function queryAll(scope: ParentNode, selector: string): Element[] {
   return Array.from(scope.querySelectorAll(selector));
 }
 
-export function localLinkPath(link: Element): string {
+export function localLinkUrl(link: Element): URL | null {
   const href = link.getAttribute('href');
   if (!href) {
-    return '';
+    return null;
   }
   try {
     const url = new URL(href, location.origin);
-    return url.origin === location.origin ? url.pathname : '';
+    return url.origin === location.origin ? url : null;
   } catch {
-    return '';
+    return null;
   }
+}
+
+export function localLinkPath(link: Element): string {
+  return localLinkUrl(link)?.pathname ?? '';
 }
 
 export function profileScopes(document: Document, pathname: string): Element[] {

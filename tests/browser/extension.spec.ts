@@ -1,19 +1,10 @@
 import { readFile } from 'node:fs/promises';
 
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
-
-async function setPreferences(page: Page, patch: Record<string, unknown>) {
-  await page.evaluate(async (value) => {
-    await chrome.storage.local.set(
-      Object.fromEntries(
-        Object.entries(value).map(([key, val]) => [`cleanx.${key}`, val]),
-      ),
-    );
-  }, patch);
-}
+import { setPreferences } from '../support/layout.ts';
 
 for (const layout of ['classic', 'modern']) {
   test(`${layout}: neutral install, profile cleanup, dynamic hover cards, and reversal`, async () => {
@@ -133,6 +124,12 @@ for (const layout of ['classic', 'modern']) {
         await expect(span).toBeHidden();
       }
       await page.evaluate(() => {
+        document
+          .querySelector('nav')!
+          .insertAdjacentHTML(
+            'beforeend',
+            '<button aria-label="More" aria-haspopup="menu" aria-expanded="true">More</button>',
+          );
         const menu = document.createElement('div');
         menu.setAttribute('role', 'menu');
         menu.innerHTML =

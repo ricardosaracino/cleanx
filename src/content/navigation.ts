@@ -1,10 +1,11 @@
-import type { Settings } from '../shared/settings.ts';
+import { navigationItems, type Settings } from '../shared/settings.ts';
 import { dockTargets } from './dock.ts';
 import { mark, type Targets } from './effects.ts';
 import { navigationLabelTargets } from './navigation-labels.ts';
 import type { PageContext } from './page-context.ts';
 import {
   allowsMinimalLayout,
+  localLinkPath,
   navigationId,
   queryAll,
   selectors,
@@ -15,7 +16,7 @@ const composeSelector =
 const accountAvatar =
   '.x-avatar, [data-slot="xds-avatar"], img[src*="profile_images"], [data-testid^="UserAvatar"]';
 const excludedControls =
-  'main, article, [role="menu"], [role="dialog"], [role="tooltip"]';
+  'main, article, [role="menu"], dialog, [role="dialog"], [role="tooltip"]';
 
 function isAccountControl(element: Element): boolean {
   return (
@@ -46,18 +47,14 @@ function hideControl(
   }
 }
 
-function hideMoreControls(
-  scope: Element,
-  account: Element | null,
-  targets: Targets,
-): void {
-  for (const control of queryAll(scope, 'a, button, [role="button"]')) {
+function moreControls(scope: Element, account: Element | null): Element[] {
+  return queryAll(scope, 'a, button, [role="button"]').filter((control) => {
     if (
       control.closest(excludedControls) ||
       account?.contains(control) ||
       isAccountControl(control)
     ) {
-      continue;
+      return false;
     }
     const label = (
       control.getAttribute('aria-label') ??
@@ -66,15 +63,83 @@ function hideMoreControls(
     )
       .replace(/\s+/g, '')
       .toLowerCase();
-    if (
+    return (
       control.matches('[data-testid="AppTabBar_More_Menu"]') ||
       control.querySelector('svg[data-icon="icon-more"]') ||
       label === 'more' ||
       label === 'moremore'
-    ) {
-      hideControl(control, scope, targets);
-    }
+    );
+  });
+}
+
+function hideNavigationItem(
+  item: Element,
+  settings: Settings,
+  targets: Targets,
+): void {
+  const id = navigationId(item);
+  if (id && settings[`hideNav.${id}`]) {
+    mark(targets, item.closest('[role="menuitem"]') ?? item);
   }
+}
+
+function moreMenus(document: Document, triggers: Set<Element>): Element[] {
+  if (!triggers.size) {
+    return [];
+  }
+  const menus = queryAll(document, '[role="menu"]').filter(
+    (menu) => !menu.parentElement?.closest(excludedControls),
+  );
+  if (!menus.length) {
+    return [];
+  }
+  const owners = queryAll(document, '[aria-controls], [aria-owns]');
+  const more = [...triggers];
+  return menus.filter((menu) => {
+    const labels = (menu.getAttribute('aria-labelledby') ?? '').split(/\s+/);
+    const linked = owners.filter((owner) =>
+      [owner.getAttribute('aria-controls'), owner.getAttribute('aria-owns')]
+        .join(' ')
+        .split(/\s+/)
+        .some((id) => {
+          const target = id && document.getElementById(id);
+          return (
+            target &&
+            target.contains(menu) &&
+            menus.every((other) => other === menu || !target.contains(other))
+          );
+        }),
+    );
+    if (linked.length || menu.hasAttribute('aria-labelledby')) {
+      return (
+        linked.some((owner) => triggers.has(owner)) ||
+        more.some((trigger) => trigger.id && labels.includes(trigger.id))
+      );
+    }
+    if (
+      more.some(
+        (trigger) =>
+          trigger.contains(menu) || trigger.nextElementSibling === menu,
+      )
+    ) {
+      return true;
+    }
+    // Unlinked portals sometimes expose only the opener's expanded state.
+    if (menus.length !== 1) {
+      return false;
+    }
+    const expanded = queryAll(
+      document,
+      ':is(button, [role="button"], [aria-haspopup])[aria-expanded="true"]',
+    );
+    const opener = expanded[0];
+    return (
+      expanded.length === 1 &&
+      !!opener &&
+      triggers.has(opener) &&
+      !owners.includes(opener)
+    );
+  });
 }
 
 function navigationStructure(nav: Element) {
@@ -126,6 +191,8 @@ export function navigationTargets(
   page: PageContext,
 ): void {
   const minimal = settings.minimalLayout && allowsMinimalLayout(page.pathname);
+  const hideItems = navigationItems.some(({ id }) => settings[`hideNav.${id}`]);
+  const triggers = new Set<Element>();
   for (const nav of queryAll(document, selectors.navigation)) {
     const structure = navigationStructure(nav);
     const account =
@@ -135,15 +202,21 @@ export function navigationTargets(
     if (settings.hideAccountButton && account && structure) {
       hideControl(account, structure.stack, targets);
     }
-    if (settings.hideMore) {
-      hideMoreControls(
-        structure?.stack ??
-          nav.closest('[data-rail-overflow]') ??
-          nav.parentElement ??
-          nav,
-        account,
-        targets,
-      );
+    if (settings.hideMore || hideItems) {
+      const scope = structure?.stack ?? nav.parentElement ?? nav;
+      for (const trigger of moreControls(scope, account)) {
+        triggers.add(trigger);
+        if (settings.hideMore) {
+          hideControl(trigger, scope, targets);
+        }
+      }
+    }
+    if (hideItems) {
+      queryAll(nav, 'a, button, [role="link"], [role="button"]')
+        .filter(
+          (item) => !triggers.has(item) && !item.closest(excludedControls),
+        )
+        .forEach((item) => hideNavigationItem(item, settings, targets));
     }
     if (structure && (minimal || settings.centerNavigation)) {
       const { account, fixed, scroll, stack } = structure;
@@ -193,23 +266,33 @@ export function navigationTargets(
       }
     }
   }
-  for (const item of queryAll(document, selectors.navigationItems)) {
-    const id = navigationId(item);
-    if (id && settings[`hideNav.${id}`]) {
-      mark(targets, item.closest('[role="menuitem"]') ?? item);
+  if (hideItems) {
+    for (const menu of moreMenus(document, triggers)) {
+      queryAll(
+        menu,
+        '[role="menuitem"], a, button, [role="link"], [role="button"]',
+      )
+        .filter((item) => item.closest('[role="menu"]') === menu)
+        .forEach((item) => hideNavigationItem(item, settings, targets));
     }
   }
   if (settings.hideLogo) {
-    queryAll(
-      document,
-      'header[role="banner"] h1, [data-rail-overflow] a:has(svg[data-icon="icon-logo-x"])',
-    ).forEach((el) => mark(targets, el));
+    queryAll(document, 'header[role="banner"] h1').forEach((el) =>
+      mark(targets, el),
+    );
     queryAll(document, '[data-rail-overflow]').forEach((rail) => {
-      rail.parentElement
-        ?.querySelectorAll(
-          ':scope > :not([data-rail-overflow]) a:has(svg[data-icon="icon-logo-x"])',
+      if (rail.parentElement) {
+        queryAll(
+          rail.parentElement,
+          'a[href]:has(svg[data-icon="icon-logo-x"])',
         )
-        .forEach((el) => mark(targets, el));
+          .filter(
+            (link) =>
+              !link.closest(excludedControls) &&
+              /^\/(?:home\/?)?$/.test(localLinkPath(link)),
+          )
+          .forEach((link) => mark(targets, link));
+      }
     });
   }
   if (settings.hideUnreadBadge) {
