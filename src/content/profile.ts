@@ -3,6 +3,7 @@ import { mark, type Targets } from './effects.ts';
 import type { PageContext } from './page-context.ts';
 import {
   isProfileContent,
+  isProfilePath,
   localLinkPath,
   primaryColumn,
   profileScopes,
@@ -289,6 +290,7 @@ export function profileTargets(
       'hideWebsite',
       'hideMutualFollowers',
       'hideFollowCount',
+      'hideAffiliates',
     ].some((key) => settings[key as keyof Settings])
   ) {
     return;
@@ -377,6 +379,20 @@ export function profileTargets(
         ) {
           mark(targets, link);
           fields.push(link);
+        }
+      });
+    }
+    if (settings.hideAffiliates) {
+      queryAll(scope, 'a[href]').forEach((link) => {
+        const path = localLinkPath(link);
+        if (
+          isProfilePath(path) &&
+          /\/affiliates\/?$/.test(path) &&
+          !link.closest(
+            `${bio}, ${bioTranslation}, [data-testid="UserUrl"], [data-profile-field="website"], :is(div, span):has(> svg[data-icon="icon-link"])`,
+          )
+        ) {
+          hideElement(link);
         }
       });
     }

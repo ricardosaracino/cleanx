@@ -300,6 +300,18 @@ for (const variant of ['classic', 'modern']) {
       ]) {
         await expect(page.locator(`#${id}`)).toBeVisible();
       }
+      await setPreferences(app.settings, { hideAffiliates: true });
+      await expect(page.locator('#connections')).toBeHidden();
+      expect(
+        await page
+          .locator('#connections')
+          .evaluate((el) => el.getBoundingClientRect().height),
+      ).toBe(0);
+      await setPreferences(app.settings, { hideAffiliates: false });
+      await expect(page.locator('#count-row')).toBeVisible();
+      await expect(page.locator('#affiliates')).toBeVisible();
+      await expect(page.locator('#following-link')).toBeHidden();
+      await expect(page.locator('#mutual-frame')).toBeHidden();
       await page.locator('#affiliates').evaluate((el) => el.remove());
       await expect(page.locator('#connections')).toBeHidden();
       expect(

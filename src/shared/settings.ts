@@ -75,6 +75,7 @@ export const booleanSettings = {
   hideProfessionalCategory: { label: 'Professional category' },
   hideLocation: { label: 'Location' },
   hideWebsite: { label: 'Website' },
+  hideAffiliates: { label: 'Affiliates' },
   hideMutualFollowers: { label: 'Followers you follow' },
 } as const;
 

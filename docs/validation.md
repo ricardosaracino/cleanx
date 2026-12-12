@@ -2,6 +2,19 @@
 
 **0.1.5** · December 12, 2026 · Windows · Node.js 24.13.0.
 
+## Affiliates profile control
+
+Profile now includes an independent Affiliates switch directly below Followers and following. It starts off, hides the complete Affiliates link/count, and collapses only empty wrappers on profiles and recognized hover cards. Existing follower preferences continue to preserve Affiliates unless its own setting is enabled. Storage schema version 1 and permissions are unchanged.
+
+All 28 focused Chromium cases passed. The supplied nested link markup is covered in classic and modern profiles, Photos, known hover cards, and generic profile previews. Checks cover independent controls, shared-row spacing, query strings/trailing slashes, localized labels, reused/replaced links, pause/reset restoration, and popup/options persistence and synchronization. Matching links in biographies, translations, website fields, posts, editing forms, and directory user rows remain visible; external and unrelated routes are excluded.
+
+All ten unit tests, formatting, ESLint, strict TypeScript, and the production build passed. The rebuilt unpacked extension is in `dist/`. Validation uses controlled fixtures with the supplied markup; the signed-in live profile was not inspected.
+
+```powershell
+npm.cmd run check
+npm.cmd run test:e2e -- tests/browser/profile-controls.spec.ts tests/browser/profile.spec.ts tests/browser/extension.spec.ts tests/browser/verification-banner.spec.ts --reporter=line --output=.cache/affiliates-profile-tests
+```
+
 ## Premium navigation signup control
 
 The existing Premium navigation setting now recognizes `/i/premium_sign_up` and `data-testid="premium-signup-tab"` independently. Existing Premium routes, neutral defaults, storage, and navigation/More-menu boundaries are preserved.

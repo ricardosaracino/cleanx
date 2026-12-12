@@ -25,6 +25,7 @@ test('install defaults are neutral even with the master switch enabled', () => {
   assert.equal(settings.hideMore, false);
   assert.equal(settings.hideBookmarkCount, false);
   assert.equal(settings.hideVerificationBanner, false);
+  assert.equal(settings.hideAffiliates, false);
 });
 
 test('corrupt or obsolete storage does not accidentally activate features', () => {
@@ -40,6 +41,7 @@ test('corrupt or obsolete storage does not accidentally activate features', () =
     'cleanx.hideMore': null,
     'cleanx.hideBookmarkCount': 'true',
     'cleanx.hideVerificationBanner': 'true',
+    'cleanx.hideAffiliates': 'true',
   });
   assert.equal(result.enabled, false);
   assert.equal(countChanges(result), 0);
@@ -59,6 +61,11 @@ test('corrupt or obsolete storage does not accidentally activate features', () =
   assert.equal(previousPreferences.hideProfessionalCategory, false);
   assert.equal(previousPreferences.hideBookmarkCount, false);
   assert.equal(previousPreferences.hideVerificationBanner, false);
+  assert.equal(previousPreferences.hideAffiliates, false);
+  assert.equal(
+    fromStorage({ 'cleanx.hideAffiliates': true }).hideAffiliates,
+    true,
+  );
   assert.equal(
     fromStorage({ 'cleanx.hideVerificationBanner': true })
       .hideVerificationBanner,
@@ -98,6 +105,7 @@ test('reset removes retired preferences while preserving unrelated storage', asy
     'cleanx.hideMore': true,
     'cleanx.hideBookmarkCount': true,
     'cleanx.hideVerificationBanner': true,
+    'cleanx.hideAffiliates': true,
     'cleanx.profileDefaultPage': 'photos',
     unrelated: 'keep',
   };
@@ -140,6 +148,15 @@ test('changing a single control writes only that setting and the schema version'
     assert.deepEqual(saved, {
       'cleanx.version': 1,
       'cleanx.hideBookmarkCount': true,
+    });
+    assert.equal(
+      countChanges(fromStorage(saved as Record<string, unknown>)),
+      1,
+    );
+    await saveSettings({ hideAffiliates: true });
+    assert.deepEqual(saved, {
+      'cleanx.version': 1,
+      'cleanx.hideAffiliates': true,
     });
     assert.equal(
       countChanges(fromStorage(saved as Record<string, unknown>)),
