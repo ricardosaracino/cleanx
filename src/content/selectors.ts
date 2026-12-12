@@ -95,7 +95,7 @@ const navPaths: Record<Exclude<NavigationId, 'profile'>, RegExp> = {
   communities: /^(?:\/i\/communities|\/[\w]+\/communities)(?:\/|$)/,
   grok: /^\/i\/grok(?:\/|$)/,
   premium:
-    /^\/(?:i\/(?:premium|verified-choose|verified-get-verified)|settings\/premium)(?:\/|$)/,
+    /^\/(?:i\/(?:premium(?:_sign_up)?|verified-choose|verified-get-verified)|settings\/premium)(?:\/|$)/,
   creatorStudio:
     /^\/i\/(?:creator-studio|creator_studio|creatorstudio|creators|studio)(?:\/|$)/,
   jobs: /^\/(?:i\/)?jobs(?:\/|$)/,
@@ -111,6 +111,7 @@ const testIds: Record<string, NavigationId> = {
   AppTabBar_Profile_Link: 'profile',
   AppTabBar_Calls_Link: 'calls',
   AppTabBar_CreatorStudio_Link: 'creatorStudio',
+  'premium-signup-tab': 'premium',
 };
 
 export function matchNavigation(

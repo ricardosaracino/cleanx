@@ -234,6 +234,37 @@ test('navigation classification distinguishes Calls from Messages and user profi
   );
 });
 
+test('Premium navigation recognizes signup routes and the native test ID independently', () => {
+  for (const path of [
+    '/i/premium_sign_up',
+    '/i/premium_sign_up/?source=nav',
+    '/i/premium_sign_up/checkout',
+    '/i/premium',
+    '/i/premium/features',
+    '/i/verified-choose',
+    '/i/verified-get-verified',
+    '/settings/premium',
+  ]) {
+    const url = new URL(path, 'https://x.com');
+    assert.equal(
+      matchNavigation(url.pathname, url.search, '', '', false),
+      'premium',
+      path,
+    );
+  }
+  assert.equal(
+    matchNavigation('', '', '', 'premium-signup-tab', false),
+    'premium',
+  );
+  for (const path of [
+    '/i/premium_sign_up_extra',
+    '/i/premiumish',
+    '/alice/premium_sign_up',
+  ]) {
+    assert.equal(matchNavigation(path, '', 'Premium', '', false), null, path);
+  }
+});
+
 test('notification stripping preserves ordinary title text and only removes count prefixes', () => {
   assert.equal(withoutNotificationCount('(12) (2) Home / X'), 'Home / X');
   assert.equal(withoutNotificationCount('(99+) Messages / X'), 'Messages / X');

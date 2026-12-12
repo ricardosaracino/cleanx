@@ -1,6 +1,19 @@
 # Validation record
 
-**0.1.5** · December 11, 2026 · Windows · Node.js 24.13.0.
+**0.1.5** · December 12, 2026 · Windows · Node.js 24.13.0.
+
+## Premium navigation signup control
+
+The existing Premium navigation setting now recognizes `/i/premium_sign_up` and `data-testid="premium-signup-tab"` independently. Existing Premium routes, neutral defaults, storage, and navigation/More-menu boundaries are preserved.
+
+All 25 focused Chromium cases passed, including two new cases using the supplied icon-only link markup in classic and modern fixtures. They cover dynamic insertion and attribute updates, replacement More-menu items, restoration on disable/pause/reset, and native click handling after restoration. Matching links in posts, account menus, and external navigation destinations remain visible. All ten unit tests, formatting, ESLint, strict TypeScript, and the production build passed; `dist/` contains the rebuilt extension.
+
+```powershell
+npm.cmd run check
+npm.cmd run test:e2e -- tests/browser/audit.spec.ts tests/browser/navigation-controls.spec.ts --reporter=line --output=.cache/premium-navigation-tests
+```
+
+Validation uses the supplied markup in controlled fixtures rather than a signed-in live-X session.
 
 ## Profile verification banner
 

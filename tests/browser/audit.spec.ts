@@ -3,6 +3,9 @@ import { expect, type Page, test } from '@playwright/test';
 import { launchCleanX } from '../support/extension.ts';
 import { layoutFixture, setPreferences } from '../support/layout.ts';
 
+// Native icon-only signup link supplied in the reported Premium navigation failure.
+const premiumSignup = `<a href="/i/premium_sign_up" aria-label="Premium" role="link" class="css-g5y9jx r-6koalj r-eqz5dr r-16y2uox r-cnw61z r-13qz1uu r-1awozwy r-1ny4l3l r-1loqt21" data-testid="premium-signup-tab"><div class="css-g5y9jx r-sdzlij r-dnmrzs r-1awozwy r-18u37iz r-1777fci r-xyw6el r-o7ynqc r-6416eg"><div class="css-g5y9jx"><svg viewBox="0 0 24 24" aria-hidden="true" class="r-4qtqp9 r-yyyyoo r-dnmrzs r-bnwqim r-lrvibr r-m6rgpd r-1nao33i r-lwhw9o r-cnnz9e"><g><path d="M8.52 3.59c.8-1.1 2.04-1.84 3.48-1.84s2.68.74 3.49 1.84c1.34-.21 2.74.14 3.76 1.16s1.37 2.42 1.16 3.77c1.1.8 1.84 2.04 1.84 3.48s-.74 2.68-1.84 3.48c.21 1.34-.14 2.75-1.16 3.77s-2.42 1.37-3.76 1.16c-.8 1.1-2.05 1.84-3.49 1.84s-2.68-.74-3.48-1.84c-1.34.21-2.75-.14-3.77-1.16-1.01-1.02-1.37-2.42-1.16-3.77-1.09-.8-1.84-2.04-1.84-3.48s.75-2.68 1.84-3.48c-.21-1.35.14-2.75 1.16-3.77s2.43-1.37 3.77-1.16zm3.48.16c-.85 0-1.66.53-2.12 1.43l-.38.77-.82-.27c-.96-.32-1.91-.12-2.51.49-.6.6-.8 1.54-.49 2.51l.27.81-.77.39c-.9.46-1.43 1.27-1.43 2.12s.53 1.66 1.43 2.12l.77.39-.27.81c-.31.97-.11 1.91.49 2.51.6.61 1.55.81 2.51.49l.82-.27.38.77c.46.9 1.27 1.43 2.12 1.43s1.66-.53 2.12-1.43l.39-.77.82.27c.96.32 1.9.12 2.51-.49.6-.6.8-1.55.48-2.51l-.26-.81.76-.39c.91-.46 1.43-1.27 1.43-2.12s-.52-1.66-1.43-2.12l-.77-.39.27-.81c.32-.97.12-1.91-.48-2.51-.61-.61-1.55-.81-2.51-.49l-.82.27-.39-.77c-.46-.9-1.27-1.43-2.12-1.43zm4.74 5.68l-6.2 6.77-3.74-3.74 1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36z"></path></g></svg></div></div></a>`;
+
 async function withFixture(
   variant: string,
   path: string,
@@ -181,6 +184,111 @@ for (const variant of ['classic', 'modern']) {
       }
       if (variant === 'modern') {
         await expect(page.locator('#direct-logo')).toBeVisible();
+      }
+    });
+  });
+
+  test(`${variant}: Premium signup navigation hides independently and restores native links`, async () => {
+    await withFixture(variant, '/home', async (page, settings) => {
+      await page.evaluate((markup) => {
+        const nav = document.querySelector('nav')!;
+        nav.insertAdjacentHTML('beforeend', markup);
+        const premium = nav.lastElementChild!;
+        premium.id = 'nav-premium';
+        premium.addEventListener('click', (event) => {
+          event.preventDefault();
+          premium.setAttribute('data-native-click', 'true');
+        });
+        nav.insertAdjacentHTML(
+          'beforeend',
+          `
+          <a id="legacy-premium" href="/i/premium">Premium</a>
+          <a id="foreign-premium" href="https://example.org/i/premium_sign_up" data-testid="premium-signup-tab">Premium</a>
+          <button id="premium-more" aria-haspopup="menu" aria-controls="premium-menu">More</button>`,
+        );
+        document
+          .querySelector('#post')!
+          .insertAdjacentHTML(
+            'beforeend',
+            `<div id="post-premium">${markup}</div>`,
+          );
+        document
+          .querySelector('#account')!
+          .setAttribute('aria-owns', 'premium-account-menu');
+        document.body.insertAdjacentHTML(
+          'beforeend',
+          `
+          <div role="menu" id="premium-menu"><div role="menuitem" id="more-premium">${markup}</div><button role="menuitem" id="premium-help">Help</button></div>
+          <div role="menu" id="premium-account-menu"><div role="menuitem" id="account-premium">${markup}</div></div>`,
+        );
+      }, premiumSignup);
+      const toggle = settings.getByRole('button', {
+        name: 'Hide Premium',
+        exact: true,
+      });
+      const premium = page.locator('#nav-premium');
+      await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+      await expect(premium).toBeVisible();
+      await toggle.click();
+      for (const id of ['nav-premium', 'legacy-premium', 'more-premium']) {
+        await expect(page.locator(`#${id}`)).toBeHidden();
+      }
+      for (const id of [
+        'post-premium',
+        'account-premium',
+        'foreign-premium',
+        'premium-help',
+        'premium-more',
+      ]) {
+        await expect(page.locator(`#${id}`)).toBeVisible();
+      }
+      // URL and test ID each identify the control, including on reused nodes.
+      await premium.evaluate((el) => el.removeAttribute('data-testid'));
+      await expect(premium).toBeHidden();
+      await premium.evaluate((el) => el.setAttribute('href', '/help'));
+      await expect(premium).toBeVisible();
+      await premium.evaluate((el) =>
+        el.setAttribute('data-testid', 'premium-signup-tab'),
+      );
+      await expect(premium).toBeHidden();
+      await premium.evaluate((el) =>
+        el.setAttribute('href', '/i/premium_sign_up/?source=nav'),
+      );
+      await page.evaluate((markup) => {
+        const nav = document.querySelector('nav')!;
+        nav.insertAdjacentHTML('beforeend', markup);
+        nav.lastElementChild!.id = 'late-premium';
+      }, premiumSignup);
+      await expect(page.locator('#late-premium')).toBeHidden();
+      await replaceNative(page, '#more-premium');
+      await expect(page.locator('#more-premium')).toBeHidden();
+      await toggle.click();
+      for (const id of [
+        'nav-premium',
+        'legacy-premium',
+        'more-premium',
+        'late-premium',
+      ]) {
+        await expect(page.locator(`#${id}`)).toBeVisible();
+      }
+      await premium.click();
+      await expect(premium).toHaveAttribute('data-native-click', 'true');
+      await toggle.click();
+      await expect(premium).toBeHidden();
+      await setPreferences(settings, { enabled: false });
+      await expect(premium).toBeVisible();
+      await expect(page.locator('#more-premium')).toBeVisible();
+      await setPreferences(settings, { enabled: true });
+      await expect(premium).toBeHidden();
+      await settings.getByRole('button', { name: 'Reset defaults' }).click();
+      await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+      for (const id of [
+        'nav-premium',
+        'legacy-premium',
+        'more-premium',
+        'late-premium',
+      ]) {
+        await expect(page.locator(`#${id}`)).toBeVisible();
       }
     });
   });
