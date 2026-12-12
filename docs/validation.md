@@ -2,6 +2,20 @@
 
 **0.1.5** · December 12, 2026 · Windows · Node.js 24.13.0.
 
+## Native profile visitor verification banner
+
+The existing Verification banner control now targets the complete `verified_profile_visitor_upsell` container. Supplied markup exposed both an unrecognized personalized heading and an unlabeled close button outside the body; recognizing only the heading would leave the background and close button visible. Native-ID detection runs before header-dependent fallback matching, so translated copy and incomplete profile/banner hydration are supported. Older text-based banner detection remains available.
+
+All four verification-banner cases passed in classic and modern fixtures, alongside 14 profile/settings regression cases. The supplied visitor structure is preserved with invented handles. Coverage checks the outer card, close button, CTA, and empty spacing; changed wording, absent headers/tabs/actions, insertion/replacement and test-ID changes; protected content and real sidebars; route changes; and native controls after restoration on disable/pause/reset. One initial classic test placed its sidebar sample in the timeline's recommendation aside; correcting the fixture selector and rerunning all four banner cases passed.
+
+Formatting, ESLint, strict TypeScript, all ten unit tests, and the production build passed. The unpacked extension is rebuilt in `dist/`. These checks use the supplied markup in fixtures; a signed-in live-X session was not inspected.
+
+```powershell
+npm.cmd run check
+npm.cmd run test:e2e -- tests/browser/verification-banner.spec.ts tests/browser/profile-controls.spec.ts tests/browser/profile.spec.ts --reporter=line --output=.cache/visitor-verification-tests
+npx.cmd playwright test tests/browser/verification-banner.spec.ts --reporter=line --output=.cache/visitor-verification-rerun
+```
+
 ## Affiliates profile control
 
 Profile now includes an independent Affiliates switch directly below Followers and following. It starts off, hides the complete Affiliates link/count, and collapses only empty wrappers on profiles and recognized hover cards. Existing follower preferences continue to preserve Affiliates unless its own setting is enabled. Storage schema version 1 and permissions are unchanged.

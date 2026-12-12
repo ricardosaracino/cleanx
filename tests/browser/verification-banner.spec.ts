@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises';
+
 import { expect, test } from '@playwright/test';
 
 import { launchCleanX } from '../support/extension.ts';
@@ -60,7 +62,7 @@ for (const variant of ['classic', 'modern']) {
           for (const selector of [
             '#bio',
             '#post',
-            'aside, [data-testid="sidebarColumn"]',
+            '[data-testid="sidebarColumn"], main ~ aside',
           ]) {
             document
               .querySelector(selector)!
@@ -192,6 +194,187 @@ for (const variant of ['classic', 'modern']) {
       await expect(toggle).not.toBeChecked();
       await expect(space).toBeVisible();
       expect(await page.locator('[data-cleanx-hidden]').count()).toBe(0);
+    } finally {
+      await app.close();
+    }
+  });
+
+  test(`${variant}: native visitor upsell hides its entire container without relying on text or header hydration`, async () => {
+    const app = await launchCleanX();
+    try {
+      const markup = await readFile(
+        'tests/fixtures/verification-visitor.html',
+        'utf8',
+      );
+      const html = await layoutFixture(variant);
+      await app.context.route('https://x.com/**', (route) =>
+        route.fulfill({ contentType: 'text/html', body: html }),
+      );
+      const page = await app.context.newPage();
+      await page.goto('https://x.com/alice/media?filter=photo');
+      await page.addStyleTag({
+        content: `
+        #visitor-space { padding:12px; min-height:180px; }
+        [data-testid="verified_profile_visitor_upsell"] { position:relative; padding:16px; border-radius:12px; }
+        [data-testid="verified_profile_visitor_upsell"] > button { position:absolute; top:8px; right:8px; width:24px; height:24px; }
+        [data-testid="verified_profile_visitor_upsell"] svg { width:22px; height:22px; }
+      `,
+      });
+      await page.evaluate((markup) => {
+        const space = document.createElement('div');
+        space.id = 'visitor-space';
+        space.innerHTML = markup;
+        document.querySelector('[role="tablist"]')!.before(space);
+        const card = space.firstElementChild!;
+        card.querySelector('a')!.addEventListener('click', (event) => {
+          event.preventDefault();
+          card.setAttribute('data-native-click', 'true');
+        });
+        card
+          .querySelector('button')!
+          .addEventListener('click', () => card.remove());
+        for (const selector of [
+          '#bio',
+          '#post',
+          '[data-testid="sidebarColumn"], main ~ aside',
+        ]) {
+          document
+            .querySelector(selector)!
+            .insertAdjacentHTML(
+              'beforeend',
+              `<div data-keep-visitor>${markup}</div>`,
+            );
+        }
+        document.querySelector('#profile')!.insertAdjacentHTML(
+          'beforeend',
+          `
+          <form data-keep-visitor>${markup}</form>
+          <div data-testid="HoverCard" data-keep-visitor>${markup}</div>
+          <div data-slot="xds-popover-surface" data-keep-visitor>${markup}</div>
+          <div role="dialog" data-keep-visitor>${markup}</div>`,
+        );
+        document.body.insertAdjacentHTML(
+          'beforeend',
+          `<div data-keep-visitor>${markup}</div>`,
+        );
+      }, markup);
+      const space = page.locator('#visitor-space');
+      const card = space.locator(':scope > div');
+      const close = card.locator(':scope > button');
+      const toggle = app.settings.getByRole('switch', {
+        name: 'Verification banner',
+        exact: true,
+      });
+      const tabs = page.getByRole('tablist');
+      const originalTop = await tabs.evaluate(
+        (el) => el.getBoundingClientRect().top,
+      );
+      await expect(card).toBeVisible();
+      await expect(close).toBeVisible();
+      await toggle.check();
+      await expect(card).toBeHidden();
+      await expect(close).toBeHidden();
+      await expect(card.locator('a')).toBeHidden();
+      expect(
+        await card.evaluate((el) => el.getBoundingClientRect().height),
+      ).toBe(0);
+      expect(
+        await space.evaluate((el) => el.getBoundingClientRect().height),
+      ).toBe(0);
+      expect(
+        await tabs.evaluate((el) => el.getBoundingClientRect().top),
+      ).toBeLessThan(originalTop - 100);
+      await expect(page.locator('#joined')).toBeVisible();
+      await expect(tabs).toBeVisible();
+      for (const copy of await page
+        .locator(
+          '[data-keep-visitor] [data-testid="verified_profile_visitor_upsell"]',
+        )
+        .all()) {
+        await expect(copy).toBeVisible();
+      }
+
+      // A different locale and no recognizable action label still hide as one card.
+      await card
+        .locator(':scope > div > div')
+        .first()
+        .evaluate((el) => {
+          el.textContent = 'Todavía no tienes verificación';
+        });
+      await card.locator('a').evaluate((el) => {
+        el.textContent = 'Verificarme';
+      });
+      await toggle.uncheck();
+      await expect(card).toBeVisible();
+      await expect(close).toBeVisible();
+      await toggle.check();
+      await expect(card).toBeHidden();
+      await toggle.uncheck();
+      await card.locator('a').click();
+      await expect(card).toHaveAttribute('data-native-click', 'true');
+      await close.click();
+      await expect(card).toHaveCount(0);
+
+      // The next profile can mount its upsell before either header metadata or tabs.
+      await toggle.check();
+      await page.evaluate((markup) => {
+        document.querySelector('#profile')!.remove();
+        document.querySelector('[role="tablist"]')!.remove();
+        document.querySelector('#visitor-space')!.innerHTML = markup;
+        document
+          .querySelector('#visitor-space > div')!
+          .removeAttribute('data-testid');
+      }, markup);
+      await expect(card).toBeVisible();
+      await card.evaluate((el) =>
+        el.setAttribute('data-testid', 'verified_profile_visitor_upsell'),
+      );
+      await expect(space).toBeHidden();
+      await card.evaluate((el) =>
+        el.setAttribute('data-testid', 'unrelated-promotion'),
+      );
+      await expect(space).toBeVisible();
+      await space.evaluate((el, markup) => {
+        el.innerHTML = markup;
+      }, markup);
+      await expect(card).toBeHidden();
+      // The explicit ID also identifies the card before any text or buttons arrive.
+      await card.evaluate((el) => {
+        el.innerHTML = '<p>Una promoción</p>';
+        el.removeAttribute('data-testid');
+      });
+      await expect(card).toBeVisible();
+      await card.evaluate((el) =>
+        el.setAttribute('data-testid', 'verified_profile_visitor_upsell'),
+      );
+      await expect(card).toBeHidden();
+      for (const path of [
+        '/bob',
+        '/bob/with_replies',
+        '/bob/media?filter=photo',
+      ]) {
+        await page.evaluate((path) => history.pushState({}, '', path), path);
+        await expect(card).toBeHidden();
+      }
+      for (const path of ['/home', '/bob/followers']) {
+        await page.evaluate((path) => history.pushState({}, '', path), path);
+        await expect(card).toBeVisible();
+      }
+      await page.evaluate(() =>
+        history.pushState({}, '', '/bob/media?filter=photo'),
+      );
+      await expect(card).toBeHidden();
+      await setPreferences(app.settings, { enabled: false });
+      await expect(space).toBeVisible();
+      await expect(card).toBeVisible();
+      await setPreferences(app.settings, { enabled: true });
+      await expect(card).toBeHidden();
+      await app.settings
+        .getByRole('button', { name: 'Reset defaults' })
+        .click();
+      await expect(toggle).not.toBeChecked();
+      await expect(card).toBeVisible();
+      await expect(space).toBeVisible();
     } finally {
       await app.close();
     }

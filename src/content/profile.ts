@@ -31,6 +31,7 @@ const bioTranslation =
 
 const verificationExcluded = `${protectedContent}, ${bio}, ${bioTranslation}, ${selectors.hoverCards}, dialog, [role="dialog"], [role="menu"], [role="tooltip"], [data-slot^="xds-popover-"], [data-testid="UserName"], [data-testid="UserProfileHeader_Items"]`;
 const verificationActions = 'a[href], button, [role="button"]';
+const visitorUpsell = '[data-testid="verified_profile_visitor_upsell"]';
 
 function controlLabel(element: Element): string {
   return (element.getAttribute('aria-label') ?? element.textContent ?? '')
@@ -54,11 +55,18 @@ function bannerDecoration(node: Node): boolean {
 }
 
 function verificationBanners(primary: Element, scopes: Element[]): Element[] {
+  // The native ID identifies the whole card, including its unlabeled close
+  // button, even before profile metadata or the banner's contents hydrate.
+  const banners = new Set(
+    queryAll(primary, visitorUpsell).filter(
+      (card) => !card.closest(`${verificationExcluded}, [role="tablist"]`),
+    ),
+  );
   const headers = scopes.filter(
     (scope) => primary.contains(scope) && !scope.closest(verificationExcluded),
   );
   if (!headers.length) {
-    return [];
+    return [...banners];
   }
   const tabs = queryAll(primary, '[role="tablist"]').find(
     (element) => !element.closest(verificationExcluded),
@@ -67,14 +75,13 @@ function verificationBanners(primary: Element, scopes: Element[]): Element[] {
     !!(
       first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING
     );
-  const banners = new Set<Element>();
   for (const heading of queryAll(
     primary,
     'h1, h2, h3, [role="heading"], div, span, p, strong',
   )) {
     if (
       heading.closest(
-        `${verificationExcluded}, ${verificationActions}, [role="tablist"]`,
+        `${visitorUpsell}, ${verificationExcluded}, ${verificationActions}, [role="tablist"]`,
       ) ||
       !/^you aren['’]t verified yet$/i.test(
         (heading.textContent ?? '').trim().replace(/\s+/g, ' '),
