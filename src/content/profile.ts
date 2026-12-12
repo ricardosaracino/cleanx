@@ -1,7 +1,14 @@
 import type { Settings } from '../shared/settings.ts';
 import { mark, type Targets } from './effects.ts';
 import type { PageContext } from './page-context.ts';
-import { localLinkPath, profileScopes, queryAll } from './selectors.ts';
+import {
+  isProfileContent,
+  localLinkPath,
+  primaryColumn,
+  profileScopes,
+  queryAll,
+  selectors,
+} from './selectors.ts';
 
 const protectedContent =
   'article, [data-testid="tweet"], [data-testid="UserCell"], form, [contenteditable="true"]';
@@ -20,6 +27,105 @@ const bio =
 
 const bioTranslation =
   '[data-testid="UserDescriptionTranslation"], [data-testid="UserDescriptionTranslate"], [data-profile-bio-translation]';
+
+const verificationExcluded = `${protectedContent}, ${bio}, ${bioTranslation}, ${selectors.hoverCards}, dialog, [role="dialog"], [role="menu"], [role="tooltip"], [data-slot^="xds-popover-"], [data-testid="UserName"], [data-testid="UserProfileHeader_Items"]`;
+const verificationActions = 'a[href], button, [role="button"]';
+
+function controlLabel(element: Element): string {
+  return (element.getAttribute('aria-label') ?? element.textContent ?? '')
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+function bannerDecoration(node: Node): boolean {
+  if (node.nodeType === Node.TEXT_NODE) {
+    return !node.textContent?.trim();
+  }
+  if (!(node instanceof Element)) {
+    return true;
+  }
+  if (node.matches('button, [role="button"]')) {
+    return /^(close|dismiss)(?: (?:this )?(?:banner|message))?$/i.test(
+      controlLabel(node),
+    );
+  }
+  return node.matches(wrappers) && [...node.childNodes].every(bannerDecoration);
+}
+
+function verificationBanners(primary: Element, scopes: Element[]): Element[] {
+  const headers = scopes.filter(
+    (scope) => primary.contains(scope) && !scope.closest(verificationExcluded),
+  );
+  if (!headers.length) {
+    return [];
+  }
+  const tabs = queryAll(primary, '[role="tablist"]').find(
+    (element) => !element.closest(verificationExcluded),
+  );
+  const before = (first: Element, second: Element) =>
+    !!(
+      first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING
+    );
+  const banners = new Set<Element>();
+  for (const heading of queryAll(
+    primary,
+    'h1, h2, h3, [role="heading"], div, span, p, strong',
+  )) {
+    if (
+      heading.closest(
+        `${verificationExcluded}, ${verificationActions}, [role="tablist"]`,
+      ) ||
+      !/^you aren['’]t verified yet$/i.test(
+        (heading.textContent ?? '').trim().replace(/\s+/g, ' '),
+      ) ||
+      !headers.some(
+        (header) =>
+          header.contains(heading) ||
+          (tabs && before(header, heading) && before(heading, tabs)),
+      )
+    ) {
+      continue;
+    }
+    // A rollout may place the callout inside the profile header or between the
+    // header and its tabs. Never climb into a wrapper containing profile details.
+    for (
+      let card = heading.parentElement;
+      card && card !== primary && card.matches(wrappers);
+      card = card.parentElement
+    ) {
+      if (
+        card.querySelector(`${verificationExcluded}, [role="tablist"]`) ||
+        headers.some((header) => card!.contains(header))
+      ) {
+        break;
+      }
+      if (
+        !queryAll(card, verificationActions).some(
+          (action) =>
+            /^get verified$/i.test(controlLabel(action)) &&
+            (!action.hasAttribute('href') || !!localLinkPath(action)),
+        )
+      ) {
+        continue;
+      }
+      // The dismiss control can be a sibling of the title/body/action wrapper.
+      while (
+        card.parentElement &&
+        card.parentElement !== primary &&
+        card.parentElement.matches(wrappers) &&
+        !headers.includes(card.parentElement) &&
+        [...card.parentElement.childNodes].every(
+          (node) => node === card || bannerDecoration(node),
+        )
+      ) {
+        card = card.parentElement;
+      }
+      banners.add(card);
+      break;
+    }
+  }
+  return [...banners];
+}
 
 function emptyFollowMessages(scope: Element): Element[] {
   const excluded = `${bio}, ${bioTranslation}, a, button, [role="button"], [role="link"], [role="menuitem"]`;
@@ -176,6 +282,7 @@ export function profileTargets(
 ): void {
   if (
     ![
+      'hideVerificationBanner',
       'hideBio',
       'hideProfessionalCategory',
       'hideLocation',
@@ -186,7 +293,16 @@ export function profileTargets(
   ) {
     return;
   }
-  for (const scope of profileScopes(document, page.pathname)) {
+  const scopes = profileScopes(document, page.pathname);
+  if (settings.hideVerificationBanner && isProfileContent(page.pathname)) {
+    const primary = primaryColumn(document);
+    if (primary) {
+      const banners = verificationBanners(primary, scopes);
+      banners.forEach((banner) => mark(targets, banner));
+      compactWrappers(primary, banners, targets);
+    }
+  }
+  for (const scope of scopes) {
     const fields: Element[] = [];
     const hideElement = (element: Element | null) => {
       if (element && safe(element, scope)) {

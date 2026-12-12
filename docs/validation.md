@@ -1,6 +1,21 @@
 # Validation record
 
-**0.1.5** · December 10, 2026 · Windows · Node.js 24.13.0.
+**0.1.5** · December 11, 2026 · Windows · Node.js 24.13.0.
+
+## Profile verification banner
+
+The Profile section now includes an independent Verification banner switch below Default profile page. It starts off and hides the complete English “You aren’t verified yet” callout, its native actions, and dedicated empty spacing. Existing preferences and storage schema version 1 are preserved.
+
+All 27 focused Chromium tests passed, including classic and modern banner cases and settings persistence/synchronization between options and popup. Coverage includes Photos and other profile content tabs, delayed actions, replaced cards, reused text nodes, modal backgrounds, restoration on switch-off/pause/reset, and working native actions after restoration. Matching content in biographies, posts, sidebars, forms, hover cards, dialogs, and after profile tabs stays visible. Existing profile and extension regressions also passed.
+
+Formatting, ESLint, strict TypeScript, all nine unit tests, and the production build passed. The 500px settings view was visually reviewed, and the 320px view has no horizontal overflow. The unpacked extension is rebuilt in `dist/`.
+
+```powershell
+npm.cmd run check
+npm.cmd run test:e2e -- tests/browser/verification-banner.spec.ts tests/browser/profile-controls.spec.ts tests/browser/profile.spec.ts tests/browser/extension.spec.ts --reporter=line --output=.cache/verification-banner-tests
+```
+
+The supplied screenshot establishes the visible banner copy; its signed-in DOM was not available. After reloading the extension and refreshing X, enable Profile → Verification banner and confirm the reported card and its spacing disappear. Authenticated live-X behavior is not claimed as verified.
 
 ## Compatibility audit against Minimal Twitter 6.6.0
 

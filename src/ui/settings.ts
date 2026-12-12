@@ -89,7 +89,7 @@ function render(): void {
       'profile',
       'Profile',
       'person',
-      `<div class="card">${profilePage}</div><div class="card profile-details"><p class="profile-intro">Hide details on profile pages and hover cards.</p>${(['hideBio', 'hideProfessionalCategory', 'hideLocation', 'hideWebsite', 'hideFollowCount', 'hideMutualFollowers'] as BooleanKey[]).map((key) => row(key)).join('')}</div>`,
+      `<div class="card">${profilePage}${row('hideVerificationBanner')}</div><div class="card profile-details"><p class="profile-intro">Hide details on profile pages and hover cards.</p>${(['hideBio', 'hideProfessionalCategory', 'hideLocation', 'hideWebsite', 'hideFollowCount', 'hideMutualFollowers'] as BooleanKey[]).map((key) => row(key)).join('')}</div>`,
       '<span class="new-badge">NEW</span>',
     );
 

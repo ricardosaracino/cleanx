@@ -22,7 +22,7 @@ const details = `
   <div class="mutual-row" style="padding:12px"><div><span class="x-avatar">B</span><a class="field-mutual" href="/alice/followers_you_follow/?preview=1">Followed by Bob</a></div></div>`;
 
 for (const variant of ['classic', 'modern']) {
-  test(`${variant}: every profile toggle applies independently to dynamic cards and restores fields`, async () => {
+  test(`${variant}: profile detail toggles apply independently to dynamic cards and restore fields`, async () => {
     const app = await launchCleanX();
     try {
       const markup =
@@ -209,33 +209,37 @@ for (const variant of ['classic', 'modern']) {
   });
 }
 
-test('Professional category defaults off, persists and syncs between options and popup', async () => {
-  const app = await launchCleanX();
-  try {
-    const category = app.settings.getByRole('switch', {
-      name: 'Professional category',
-      exact: true,
-    });
-    await expect(category).not.toBeChecked();
-    await category.check();
-    await expect(app.settings.locator('#save-status')).toContainText('Saved');
-    await app.settings.reload();
-    await expect(category).toBeChecked();
-    const popup = await app.context.newPage();
-    await popup.goto(`chrome-extension://${app.id}/popup.html`);
-    const popupCategory = popup.getByRole('switch', {
-      name: 'Professional category',
-      exact: true,
-    });
-    await expect(popupCategory).toBeChecked();
-    await popupCategory.uncheck();
-    await expect(category).not.toBeChecked();
-    await category.check();
-    await expect(popupCategory).toBeChecked();
-    await app.settings.getByRole('button', { name: 'Reset defaults' }).click();
-    await expect(category).not.toBeChecked();
-    await expect(popupCategory).not.toBeChecked();
-  } finally {
-    await app.close();
-  }
-});
+for (const name of ['Professional category', 'Verification banner']) {
+  test(`${name} defaults off, persists and syncs between options and popup`, async () => {
+    const app = await launchCleanX();
+    try {
+      const toggle = app.settings.getByRole('switch', {
+        name,
+        exact: true,
+      });
+      await expect(toggle).not.toBeChecked();
+      await toggle.check();
+      await expect(app.settings.locator('#save-status')).toContainText('Saved');
+      await app.settings.reload();
+      await expect(toggle).toBeChecked();
+      const popup = await app.context.newPage();
+      await popup.goto(`chrome-extension://${app.id}/popup.html`);
+      const popupToggle = popup.getByRole('switch', {
+        name,
+        exact: true,
+      });
+      await expect(popupToggle).toBeChecked();
+      await popupToggle.uncheck();
+      await expect(toggle).not.toBeChecked();
+      await toggle.check();
+      await expect(popupToggle).toBeChecked();
+      await app.settings
+        .getByRole('button', { name: 'Reset defaults' })
+        .click();
+      await expect(toggle).not.toBeChecked();
+      await expect(popupToggle).not.toBeChecked();
+    } finally {
+      await app.close();
+    }
+  });
+}

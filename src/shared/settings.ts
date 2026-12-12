@@ -67,6 +67,10 @@ export const booleanSettings = {
   hideTitleNotifications: {
     label: 'Hide notifications in the tab title',
   },
+  hideVerificationBanner: {
+    label: 'Verification banner',
+    description: 'Hide the “You aren’t verified yet” prompt on profile pages.',
+  },
   hideBio: { label: 'Bio' },
   hideProfessionalCategory: { label: 'Professional category' },
   hideLocation: { label: 'Location' },
